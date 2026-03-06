@@ -1,22 +1,34 @@
 import Foundation
-import SwiftData
 
-@Model
-final class FavoriteScotch {
+struct FavoriteScotch: Identifiable, Codable {
     var scotchId: String
     var name: String
     var descriptionText: String
     var price: String?
     var currency: String?
     var dateAdded: Date
+    var userUUID: String
 
-    init(from review: ScotchReview) {
+    var id: String { "\(userUUID)_\(scotchId)" }
+
+    enum CodingKeys: String, CodingKey {
+        case scotchId = "scotch_id"
+        case name
+        case descriptionText = "description"
+        case price
+        case currency
+        case dateAdded = "date_added"
+        case userUUID = "user_uuid"
+    }
+
+    init(from review: ScotchReview, userUUID: String) {
         self.scotchId = review.id
         self.name = review.name
         self.descriptionText = review.description
         self.price = review.price
         self.currency = review.currency
         self.dateAdded = Date()
+        self.userUUID = userUUID
     }
 
     var priceDisplay: String {

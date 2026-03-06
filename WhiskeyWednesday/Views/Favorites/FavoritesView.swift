@@ -1,15 +1,14 @@
 import SwiftUI
-import SwiftData
 
 struct FavoritesView: View {
-    @Query(sort: \FavoriteScotch.dateAdded, order: .reverse) private var favorites: [FavoriteScotch]
-    @Environment(\.modelContext) private var modelContext
+    @EnvironmentObject var authManager: AuthenticationManager
+    @EnvironmentObject var favoritesVM: FavoritesViewModel
 
     var body: some View {
         ZStack {
             AppTheme.background.ignoresSafeArea()
 
-            if favorites.isEmpty {
+            if favoritesVM.favorites.isEmpty {
                 VStack(spacing: 16) {
                     Image(systemName: "heart")
                         .font(.system(size: 48))
@@ -25,7 +24,7 @@ struct FavoritesView: View {
                 .padding()
             } else {
                 List {
-                    ForEach(favorites) { fav in
+                    ForEach(favoritesVM.favorites) { fav in
                         NavigationLink(value: fav.name) {
                             VStack(alignment: .leading, spacing: 8) {
                                 HStack {
@@ -54,8 +53,9 @@ struct FavoritesView: View {
                         .listRowBackground(AppTheme.cardBackground)
                     }
                     .onDelete { indexSet in
-                        for index in indexSet {
-                            modelContext.delete(favorites[index])
+                        guard let user = authManager.currentUser else { return }
+                        Task {
+                            await favoritesVM.removeFavorite(at: indexSet, userUUID: user.id.uuidString)
                         }
                     }
                 }
@@ -67,6 +67,11 @@ struct FavoritesView: View {
         .navigationBarTitleDisplayMode(.large)
         .navigationDestination(for: String.self) { name in
             ScotchDetailView(scotchName: name)
+        }
+        .refreshable {
+            if let user = authManager.currentUser {
+                await favoritesVM.loadFavorites(userUUID: user.id.uuidString)
+            }
         }
     }
 }

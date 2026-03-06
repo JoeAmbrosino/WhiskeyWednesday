@@ -43,6 +43,19 @@ struct ESCountResponse: Codable {
     let count: Int
 }
 
+struct ESFavoritesResponse: Codable {
+    let hits: ESFavoritesHitsWrapper
+
+    struct ESFavoritesHitsWrapper: Codable {
+        let hits: [ESFavoritesHit]
+    }
+
+    struct ESFavoritesHit: Codable {
+        let _id: String
+        let _source: FavoriteScotch
+    }
+}
+
 /// Handles price field being stored as string, int, or double in Elasticsearch
 enum AnyCodableValue: Codable, Hashable {
     case string(String)

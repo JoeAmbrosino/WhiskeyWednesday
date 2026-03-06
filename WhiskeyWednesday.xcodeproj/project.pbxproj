@@ -3,12 +3,17 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 63;
 	objects = {
 
 /* Begin PBXBuildFile section */
 		079F6439ECF918B1CA6FA7FF /* QueryBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92FDE2944EB0AD477602E173 /* QueryBuilder.swift */; };
 		09D5FF65CD29833595D8350F /* ParsedQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 515300E9546F93DBE3BD3E8C /* ParsedQuery.swift */; };
+		0E6B65972F57E3E600E94641 /* User.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E6B65962F57E3E600E94641 /* User.swift */; };
+		0E6B65992F57E3ED00E94641 /* AuthenticationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E6B65982F57E3ED00E94641 /* AuthenticationManager.swift */; };
+		0E6B659B2F57E3FC00E94641 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E6B659A2F57E3FC00E94641 /* LoginView.swift */; };
+		0E6B659D2F57E42600E94641 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E6B659C2F57E42600E94641 /* ProfileView.swift */; };
+		0E6B659F2F57E45E00E94641 /* AUTHENTICATION_FEATURE.md in Resources */ = {isa = PBXBuildFile; fileRef = 0E6B659E2F57E45E00E94641 /* AUTHENTICATION_FEATURE.md */; };
 		1A57700ADE7706673415CEBE /* QueryParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D54B1E57815FE2C6CB96ED5 /* QueryParser.swift */; };
 		1E89B7C573A4661F9B1980FF /* ScotchDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2432AF863B2CE68BCAA9A0F /* ScotchDetailView.swift */; };
 		2B54F3EF57DE3063DDE1D417 /* FavoritesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01974B44F8A689B849B2EF83 /* FavoritesViewModel.swift */; };
@@ -49,6 +54,11 @@
 /* Begin PBXFileReference section */
 		01974B44F8A689B849B2EF83 /* FavoritesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesViewModel.swift; sourceTree = "<group>"; };
 		0DC864B9171C85048C8EB2E9 /* QueryParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryParserTests.swift; sourceTree = "<group>"; };
+		0E6B65962F57E3E600E94641 /* User.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = User.swift; sourceTree = "<group>"; };
+		0E6B65982F57E3ED00E94641 /* AuthenticationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticationManager.swift; sourceTree = "<group>"; };
+		0E6B659A2F57E3FC00E94641 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		0E6B659C2F57E42600E94641 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		0E6B659E2F57E45E00E94641 /* AUTHENTICATION_FEATURE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = AUTHENTICATION_FEATURE.md; sourceTree = "<group>"; };
 		129580D476356AA215C9B6FD /* BrowseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowseView.swift; sourceTree = "<group>"; };
 		153D11A556E7C5E7FE0F2CE3 /* ElasticSearchResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElasticSearchResponse.swift; sourceTree = "<group>"; };
 		1D54B1E57815FE2C6CB96ED5 /* QueryParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryParser.swift; sourceTree = "<group>"; };
@@ -62,7 +72,7 @@
 		66D8AD4A664A532D29B6F76B /* String+Highlight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Highlight.swift"; sourceTree = "<group>"; };
 		6D6421EB7A027F8F8C6B1FA6 /* WhiskeyWednesdayApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhiskeyWednesdayApp.swift; sourceTree = "<group>"; };
 		747F3AB692AECCBB7EA5840E /* ScotchReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScotchReview.swift; sourceTree = "<group>"; };
-		8C4B69852C4CD9CE393D543C /* WhiskeyWednesday.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = WhiskeyWednesday.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8C4B69852C4CD9CE393D543C /* WhiskeyWednesday.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WhiskeyWednesday.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		906D5D3AAE3132B36014A933 /* FavoriteScotch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteScotch.swift; sourceTree = "<group>"; };
 		92FDE2944EB0AD477602E173 /* QueryBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryBuilder.swift; sourceTree = "<group>"; };
 		9E6C750BF33697E5B6D16CD0 /* SearchResultCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchResultCard.swift; sourceTree = "<group>"; };
@@ -141,6 +151,7 @@
 				9E6C750BF33697E5B6D16CD0 /* SearchResultCard.swift */,
 				6022BCE8A6F70E8004F63824 /* SearchResultsList.swift */,
 				2A551D5DB7028F63A7B3656F /* SearchView.swift */,
+				0E6B659E2F57E45E00E94641 /* AUTHENTICATION_FEATURE.md */,
 			);
 			path = Search;
 			sourceTree = "<group>";
@@ -170,6 +181,10 @@
 			children = (
 				34B3E0A03C29EC9AAE819203 /* ContentView.swift */,
 				6D6421EB7A027F8F8C6B1FA6 /* WhiskeyWednesdayApp.swift */,
+				0E6B65962F57E3E600E94641 /* User.swift */,
+				0E6B65982F57E3ED00E94641 /* AuthenticationManager.swift */,
+				0E6B659A2F57E3FC00E94641 /* LoginView.swift */,
+				0E6B659C2F57E42600E94641 /* ProfileView.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -284,7 +299,6 @@
 			);
 			mainGroup = 06AB571EE7CF7CC9C4F450E5;
 			minimizedProjectReferenceProxies = 1;
-			preferredProjectObjectVersion = 77;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -300,6 +314,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9DD926E53E3E18AAB9BB32C6 /* Assets.xcassets in Resources */,
+				0E6B659F2F57E45E00E94641 /* AUTHENTICATION_FEATURE.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -322,13 +337,16 @@
 				3CB14C2176382CC9C96F9653 /* AppTheme.swift in Sources */,
 				9156392FD1080BCFF0B1AB49 /* BrowseView.swift in Sources */,
 				CC481E72C431C1D32FEE0B71 /* BrowseViewModel.swift in Sources */,
+				0E6B65972F57E3E600E94641 /* User.swift in Sources */,
 				A23BDD59490A469FDBDCE34C /* ContentView.swift in Sources */,
 				310368A00F06C282718E7DB1 /* ElasticSearchClient.swift in Sources */,
 				7861E6BA9C9F6073BACAC560 /* ElasticSearchResponse.swift in Sources */,
+				0E6B65992F57E3ED00E94641 /* AuthenticationManager.swift in Sources */,
 				8560E173AEDC70CBA4A75630 /* FavoriteScotch.swift in Sources */,
 				44B7B5187C6666D95BAABB57 /* FavoritesView.swift in Sources */,
 				2B54F3EF57DE3063DDE1D417 /* FavoritesViewModel.swift in Sources */,
 				741CC9CD8C6F153F5C06C3A4 /* HintChipsView.swift in Sources */,
+				0E6B659D2F57E42600E94641 /* ProfileView.swift in Sources */,
 				660B43C4339638328149E263 /* LoadingView.swift in Sources */,
 				DC1184AF121BFA81C2C70F48 /* PaginationControls.swift in Sources */,
 				09D5FF65CD29833595D8350F /* ParsedQuery.swift in Sources */,
@@ -338,6 +356,7 @@
 				1E89B7C573A4661F9B1980FF /* ScotchDetailView.swift in Sources */,
 				CACD1892A7670BEF3FAD5484 /* ScotchReview.swift in Sources */,
 				7F5F2DD3CC206AF2D2A54252 /* SearchResultCard.swift in Sources */,
+				0E6B659B2F57E3FC00E94641 /* LoginView.swift in Sources */,
 				6933369FE9C2F2F6DE2F312D /* SearchResultsList.swift in Sources */,
 				5D1E76111DF892AB1DEABE32 /* SearchView.swift in Sources */,
 				B5F0FC566389EDE6F7C15E81 /* SearchViewModel.swift in Sources */,
@@ -379,6 +398,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = D3T6P3UGNZ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -400,6 +420,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = D3T6P3UGNZ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

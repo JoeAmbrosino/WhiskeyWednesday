@@ -1,12 +1,10 @@
 import SwiftUI
-import SwiftData
 
 struct ScotchDetailView: View {
     let scotchName: String
     @StateObject private var viewModel = BrowseViewModel()
-    @StateObject private var favVM = FavoritesViewModel()
-    @Environment(\.modelContext) private var modelContext
-    @Query private var favorites: [FavoriteScotch]
+    @EnvironmentObject var authManager: AuthenticationManager
+    @EnvironmentObject var favoritesVM: FavoritesViewModel
 
     var body: some View {
         ZStack {
@@ -52,13 +50,16 @@ struct ScotchDetailView: View {
                                         Spacer()
 
                                         Button {
-                                            favVM.toggle(review, context: modelContext, favorites: favorites)
+                                            guard let user = authManager.currentUser else { return }
+                                            Task {
+                                                await favoritesVM.toggle(review, userUUID: user.id.uuidString)
+                                            }
                                         } label: {
-                                            Image(systemName: favVM.isFavorite(review.id, in: favorites)
+                                            Image(systemName: favoritesVM.isFavorite(review.id)
                                                   ? "heart.fill" : "heart")
                                                 .font(.title3)
                                                 .foregroundColor(
-                                                    favVM.isFavorite(review.id, in: favorites)
+                                                    favoritesVM.isFavorite(review.id)
                                                     ? AppTheme.accentRed : AppTheme.textSecondary
                                                 )
                                         }

@@ -3,10 +3,21 @@ import SwiftData
 
 @main
 struct WhiskeyWednesdayApp: App {
+    @StateObject private var authManager = AuthenticationManager()
+    @StateObject private var favoritesVM = FavoritesViewModel()
+    
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            if authManager.isAuthenticated {
+                ContentView()
+                    .environmentObject(authManager)
+                    .environmentObject(favoritesVM)
+            } else {
+                LoginView()
+                    .environmentObject(authManager)
+                    .environmentObject(favoritesVM)
+            }
         }
-        .modelContainer(for: FavoriteScotch.self)
+        .modelContainer(for: [User.self])
     }
 }

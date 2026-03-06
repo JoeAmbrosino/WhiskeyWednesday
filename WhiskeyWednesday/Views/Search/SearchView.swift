@@ -1,10 +1,8 @@
 import SwiftUI
-import SwiftData
 
 struct SearchView: View {
     @StateObject private var viewModel = SearchViewModel()
-    @Environment(\.modelContext) private var modelContext
-    @Query private var favorites: [FavoriteScotch]
+    @EnvironmentObject var authManager: AuthenticationManager
 
     var body: some View {
         ZStack {
@@ -101,11 +99,7 @@ struct SearchView: View {
                         }
                         .padding(.vertical, 40)
                     } else {
-                        SearchResultsList(
-                            results: viewModel.results,
-                            favorites: favorites,
-                            modelContext: modelContext
-                        )
+                        SearchResultsList(results: viewModel.results)
                     }
 
                     // Pagination
@@ -122,6 +116,9 @@ struct SearchView: View {
                 }
                 .padding()
             }
+        }
+        .onTapGesture {
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
         .navigationDestination(for: ScotchReview.self) { review in
             ScotchDetailView(scotchName: review.name)

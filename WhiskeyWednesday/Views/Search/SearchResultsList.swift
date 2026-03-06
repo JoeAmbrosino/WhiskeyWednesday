@@ -1,11 +1,9 @@
 import SwiftUI
-import SwiftData
 
 struct SearchResultsList: View {
     let results: [ScotchReview]
-    let favorites: [FavoriteScotch]
-    let modelContext: ModelContext
-    @StateObject private var favVM = FavoritesViewModel()
+    @EnvironmentObject var favoritesVM: FavoritesViewModel
+    @EnvironmentObject var authManager: AuthenticationManager
 
     var body: some View {
         if results.isEmpty {
@@ -16,9 +14,12 @@ struct SearchResultsList: View {
                     NavigationLink(value: review) {
                         SearchResultCard(
                             review: review,
-                            isFavorite: favVM.isFavorite(review.id, in: favorites),
+                            isFavorite: favoritesVM.isFavorite(review.id),
                             onToggleFavorite: {
-                                favVM.toggle(review, context: modelContext, favorites: favorites)
+                                guard let user = authManager.currentUser else { return }
+                                Task {
+                                    await favoritesVM.toggle(review, userUUID: user.id.uuidString)
+                                }
                             }
                         )
                     }

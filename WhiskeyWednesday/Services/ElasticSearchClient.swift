@@ -6,6 +6,7 @@ final class ElasticSearchClient: Sendable {
     private let baseURL = "https://whiskey.es.us-east-2.aws.elastic-cloud.com"
     private let apiKey = "T3ZUa2Nwc0J1ejF5dkcxZGxxY0g6alpmYW9fSEFURVdhRHBmZkZ4SHZGdw=="
     private let index = "scotch_review"
+    private let favoritesIndex = "whiskey_favorites"
     private let session: URLSession
 
     private init() {
@@ -62,6 +63,57 @@ final class ElasticSearchClient: Sendable {
         return try JSONDecoder().decode(ESSearchResponse.self, from: data)
     }
 
+    // MARK: - User Indexing
+
+    @discardableResult
+    func indexUser(id: UUID, username: String, email: String, createdAt: Date) async throws -> Data {
+        let formatter = ISO8601DateFormatter()
+        let body: [String: Any] = [
+            "uuid": id.uuidString,
+            "username": username,
+            "email": email,
+            "created_at": formatter.string(from: createdAt),
+            "last_login": formatter.string(from: Date())
+        ]
+        return try await put(path: "/whiskey_users/_doc/\(id.uuidString)", body: body)
+    }
+
+    // MARK: - Favorites
+
+    @discardableResult
+    func addFavorite(userUUID: String, review: ScotchReview) async throws -> Data {
+        let docID = "\(userUUID)_\(review.id)"
+        var body: [String: Any] = [
+            "user_uuid": userUUID,
+            "scotch_id": review.id,
+            "name": review.name,
+            "description": review.description,
+            "date_added": ISO8601DateFormatter().string(from: Date())
+        ]
+        if let price = review.price { body["price"] = price }
+        if let currency = review.currency { body["currency"] = currency }
+        return try await put(path: "/\(favoritesIndex)/_doc/\(docID)", body: body)
+    }
+
+    @discardableResult
+    func removeFavorite(userUUID: String, scotchId: String) async throws -> Data {
+        let docID = "\(userUUID)_\(scotchId)"
+        return try await delete(path: "/\(favoritesIndex)/_doc/\(docID)")
+    }
+
+    func fetchFavorites(userUUID: String) async throws -> [FavoriteScotch] {
+        let body: [String: Any] = [
+            "size": 10000,
+            "query": ["term": ["user_uuid.keyword": userUUID]],
+            "sort": [["date_added": ["order": "desc"]]]
+        ]
+        let data = try await post(path: "/\(favoritesIndex)/_search", body: body)
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let response = try decoder.decode(ESFavoritesResponse.self, from: data)
+        return response.hits.hits.map { $0._source }
+    }
+
     // MARK: - Private HTTP Methods
 
     private func get(path: String) async throws -> Data {
@@ -88,6 +140,35 @@ final class ElasticSearchClient: Sendable {
             request.setValue(value, forHTTPHeaderField: key)
         }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        let (data, response) = try await session.data(for: request)
+        try validateResponse(response)
+        return data
+    }
+
+    private func put(path: String, body: [String: Any]) async throws -> Data {
+        guard let url = URL(string: baseURL + path) else {
+            throw ESError.invalidURL
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "PUT"
+        for (key, value) in authHeaders {
+            request.setValue(value, forHTTPHeaderField: key)
+        }
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        let (data, response) = try await session.data(for: request)
+        try validateResponse(response)
+        return data
+    }
+
+    private func delete(path: String) async throws -> Data {
+        guard let url = URL(string: baseURL + path) else {
+            throw ESError.invalidURL
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "DELETE"
+        for (key, value) in authHeaders {
+            request.setValue(value, forHTTPHeaderField: key)
+        }
         let (data, response) = try await session.data(for: request)
         try validateResponse(response)
         return data
