@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whiskey Wednesday</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+        .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
+        .hero {
+            text-align: center;
+            padding: 60px 0;
+        }
+        .hero .emoji { font-size: 80px; margin-bottom: 20px; }
+        .hero h1 {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #d4a854, #c8943e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+        .hero p { font-size: 1.2em; color: #a0a0b8; }
+        .section {
+            background: #22223a;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            border: 1px solid #333355;
+        }
+        .section h2 {
+            color: #d4a854;
+            margin-bottom: 16px;
+            font-size: 1.4em;
+        }
+        .section p, .section li { color: #c0c0d0; margin-bottom: 8px; }
+        .section ul { padding-left: 20px; }
+        .features { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .feature {
+            background: #2a2a44;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .feature .icon { font-size: 32px; margin-bottom: 8px; }
+        .feature h3 { color: #d4a854; font-size: 1em; margin-bottom: 4px; }
+        .feature p { font-size: 0.9em; color: #a0a0b8; }
+        a { color: #d4a854; }
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            color: #666;
+            font-size: 0.9em;
+        }
+        @media (max-width: 600px) {
+            .features { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 1.8em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <div class="emoji">🥃</div>
+            <h1>Whiskey Wednesday</h1>
+            <p>Discover, search, and save your favorite scotch whiskeys</p>
+        </div>
+
+        <div class="section">
+            <h2>About</h2>
+            <p>Whiskey Wednesday is an iOS app for scotch whiskey enthusiasts. Browse hundreds of scotch reviews, search by flavor profile or price, and build your personal collection of favorites.</p>
+        </div>
+
+        <div class="features">
+            <div class="feature">
+                <div class="icon">🔍</div>
+                <h3>Smart Search</h3>
+                <p>Search by name, flavor, region, or price range</p>
+            </div>
+            <div class="feature">
+                <div class="icon">📋</div>
+                <h3>Browse</h3>
+                <p>Explore the full catalog of scotch reviews</p>
+            </div>
+            <div class="feature">
+                <div class="icon">❤️</div>
+                <h3>Favorites</h3>
+                <p>Save and manage your favorite scotches</p>
+            </div>
+            <div class="feature">
+                <div class="icon">👤</div>
+                <h3>Profiles</h3>
+                <p>Personal accounts synced across sessions</p>
+            </div>
+        </div>
+
+        <div class="section" id="support">
+            <h2>Support</h2>
+            <p>If you have questions, issues, or feedback about Whiskey Wednesday, please reach out:</p>
+            <ul>
+                <li>Email: <a href="mailto:joeambrosino@gmail.com">joeambrosino@gmail.com</a></li>
+                <li>GitHub: <a href="https://github.com/JoeAmbrosino/WhiskeyWednesday/issues">Submit an issue</a></li>
+            </ul>
+        </div>
+
+        <div class="section" id="privacy">
+            <h2>Privacy Policy</h2>
+            <p>Whiskey Wednesday collects the following information when you create an account:</p>
+            <ul>
+                <li><strong>Username</strong> — used to identify your account</li>
+                <li><strong>Email address</strong> — used to identify your account</li>
+                <li><strong>Favorites</strong> — the scotch whiskeys you save are stored to your account</li>
+            </ul>
+            <p>Your data is stored securely and is not shared with or sold to third parties. We do not collect analytics, location data, or any information beyond what is listed above.</p>
+            <p>To request deletion of your data, contact <a href="mailto:joeambrosino@gmail.com">joeambrosino@gmail.com</a>.</p>
+        </div>
+
+        <div class="footer">
+            <p>&copy; 2026 Whiskey Wednesday. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
