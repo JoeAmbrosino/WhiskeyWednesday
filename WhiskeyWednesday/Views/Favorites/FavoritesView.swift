@@ -39,6 +39,17 @@ struct FavoritesView: View {
                                         .foregroundColor(AppTheme.priceGreen)
                                 }
 
+                                if let categoryStr = fav.category,
+                                   let category = WhiskeyCategory(rawValue: categoryStr) {
+                                    HStack(spacing: 4) {
+                                        Image(systemName: category.icon)
+                                            .font(.caption2)
+                                        Text(category.displayName)
+                                            .font(.caption)
+                                    }
+                                    .foregroundColor(category.color)
+                                }
+
                                 Text(fav.descriptionText)
                                     .font(.caption)
                                     .foregroundColor(AppTheme.textSecondary)

@@ -59,4 +59,18 @@ final class QueryBuilderTests: XCTestCase {
         XCTAssertEqual(body["size"] as? Int, 20)
         XCTAssertEqual(body["from"] as? Int, 40)
     }
+
+    func testCategoryTermQuery() {
+        var parsed = ParsedQuery()
+        parsed.categoryFilter = .bourbon
+        parsed.mustClauses = [["term": ["category": "bourbon"]]]
+        let query = QueryBuilder.build(from: parsed)
+        let boolQuery = query["bool"] as? [String: Any]
+        XCTAssertNotNil(boolQuery)
+        let must = boolQuery?["must"] as? [[String: Any]]
+        XCTAssertNotNil(must)
+        XCTAssertEqual(must?.count, 1)
+        let termClause = must?.first?["term"] as? [String: String]
+        XCTAssertEqual(termClause?["category"], "bourbon")
+    }
 }

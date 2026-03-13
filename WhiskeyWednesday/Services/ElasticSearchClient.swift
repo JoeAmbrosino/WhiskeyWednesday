@@ -39,16 +39,21 @@ final class ElasticSearchClient: Sendable {
 
     // MARK: - All Names
 
-    func allNames() async throws -> [String] {
+    func allNames() async throws -> [(name: String, category: String?)] {
         let body: [String: Any] = [
             "size": 10000,
-            "_source": ["name"],
+            "_source": ["name", "category"],
             "query": ["exists": ["field": "name"]]
         ]
         let data = try await post(path: "/\(index)/_search", body: body)
         let response = try JSONDecoder().decode(ESSearchResponse.self, from: data)
-        let names = Set(response.hits.hits.compactMap { $0._source.name })
-        return names.sorted()
+        var nameMap: [String: String?] = [:]
+        for hit in response.hits.hits {
+            if let name = hit._source.name, nameMap[name] == nil {
+                nameMap[name] = hit._source.category
+            }
+        }
+        return nameMap.map { (name: $0.key, category: $0.value) }.sorted { $0.name < $1.name }
     }
 
     // MARK: - Details by Name
@@ -56,7 +61,7 @@ final class ElasticSearchClient: Sendable {
     func details(name: String) async throws -> ESSearchResponse {
         let body: [String: Any] = [
             "size": 100,
-            "_source": ["name", "description", "price", "currency"],
+            "_source": ["name", "description", "price", "currency", "category"],
             "query": ["match_phrase": ["name": name]]
         ]
         let data = try await post(path: "/\(index)/_search", body: body)
@@ -92,6 +97,7 @@ final class ElasticSearchClient: Sendable {
         ]
         if let price = review.price { body["price"] = price }
         if let currency = review.currency { body["currency"] = currency }
+        if let category = review.category { body["category"] = category.rawValue }
         return try await put(path: "/\(favoritesIndex)/_doc/\(docID)", body: body)
     }
 

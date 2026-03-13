@@ -92,4 +92,43 @@ final class QueryParserTests: XCTestCase {
         XCTAssertTrue(parsed.shouldClauses.isEmpty)
         XCTAssertTrue(parsed.priceFilters.isEmpty)
     }
+
+    // MARK: - Category Tests
+
+    func testCategoryBourbon() {
+        let parsed = QueryParser.parse("bourbon")
+        XCTAssertEqual(parsed.categoryFilter, .bourbon)
+        XCTAssertTrue(parsed.parsedTerms.contains("Category: Bourbon"))
+        XCTAssertEqual(parsed.mustClauses.count, 1)
+    }
+
+    func testCategoryScotch() {
+        let parsed = QueryParser.parse("scotch")
+        XCTAssertEqual(parsed.categoryFilter, .scotch)
+        XCTAssertTrue(parsed.parsedTerms.contains("Category: Scotch"))
+    }
+
+    func testCategoryIrish() {
+        let parsed = QueryParser.parse("irish")
+        XCTAssertEqual(parsed.categoryFilter, .irish)
+        XCTAssertTrue(parsed.parsedTerms.contains("Category: Irish"))
+    }
+
+    func testCategoryWithText() {
+        let parsed = QueryParser.parse("bourbon smoky")
+        XCTAssertEqual(parsed.categoryFilter, .bourbon)
+        XCTAssertFalse(parsed.shouldClauses.isEmpty)
+        XCTAssertTrue(parsed.parsedTerms.contains("Category: Bourbon"))
+    }
+
+    func testCategoryWithPrice() {
+        let parsed = QueryParser.parse("japanese under 100")
+        XCTAssertEqual(parsed.categoryFilter, .japanese)
+        XCTAssertTrue(parsed.hasPriceFilters)
+    }
+
+    func testCategoryStrippedFromRemainingText() {
+        let parsed = QueryParser.parse("bourbon smoky")
+        XCTAssertEqual(parsed.remainingText, "smoky")
+    }
 }

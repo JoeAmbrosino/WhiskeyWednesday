@@ -6,6 +6,7 @@ struct FavoriteScotch: Identifiable, Codable {
     var descriptionText: String
     var price: String?
     var currency: String?
+    var category: String?
     var dateAdded: Date
     var userUUID: String
 
@@ -17,6 +18,7 @@ struct FavoriteScotch: Identifiable, Codable {
         case descriptionText = "description"
         case price
         case currency
+        case category
         case dateAdded = "date_added"
         case userUUID = "user_uuid"
     }
@@ -27,6 +29,7 @@ struct FavoriteScotch: Identifiable, Codable {
         self.descriptionText = review.description
         self.price = review.price
         self.currency = review.currency
+        self.category = review.category?.rawValue
         self.dateAdded = Date()
         self.userUUID = userUUID
     }

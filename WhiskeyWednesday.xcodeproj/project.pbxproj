@@ -33,6 +33,9 @@
 		9156392FD1080BCFF0B1AB49 /* BrowseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 129580D476356AA215C9B6FD /* BrowseView.swift */; };
 		9DD926E53E3E18AAB9BB32C6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4259E46AFEA88ADD88F647EC /* Assets.xcassets */; };
 		A23BDD59490A469FDBDCE34C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34B3E0A03C29EC9AAE819203 /* ContentView.swift */; };
+		AA11BB22CC33DD44EE55FF01 /* WhiskeyCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF66 /* WhiskeyCategory.swift */; };
+		AA22BB33CC44DD55EE66FF01 /* CategoryChipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA22BB33CC44DD55EE66FF77 /* CategoryChipView.swift */; };
+		AA33BB44CC55DD66EE77FF01 /* WhiskeyCategoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA33BB44CC55DD66EE77FF88 /* WhiskeyCategoryTests.swift */; };
 		B5F0FC566389EDE6F7C15E81 /* SearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFE5276B13BF0F0087A01B28 /* SearchViewModel.swift */; };
 		CACD1892A7670BEF3FAD5484 /* ScotchReview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 747F3AB692AECCBB7EA5840E /* ScotchReview.swift */; };
 		CC481E72C431C1D32FEE0B71 /* BrowseViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7BCB925EF0A22DD6E1BC696 /* BrowseViewModel.swift */; };
@@ -77,12 +80,15 @@
 		92FDE2944EB0AD477602E173 /* QueryBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryBuilder.swift; sourceTree = "<group>"; };
 		9E6C750BF33697E5B6D16CD0 /* SearchResultCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchResultCard.swift; sourceTree = "<group>"; };
 		A2432AF863B2CE68BCAA9A0F /* ScotchDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScotchDetailView.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FF66 /* WhiskeyCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhiskeyCategory.swift; sourceTree = "<group>"; };
+		AA22BB33CC44DD55EE66FF77 /* CategoryChipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryChipView.swift; sourceTree = "<group>"; };
+		AA33BB44CC55DD66EE77FF88 /* WhiskeyCategoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhiskeyCategoryTests.swift; sourceTree = "<group>"; };
 		BC21DE2B5FDFA1B108E21F68 /* FavoritesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesView.swift; sourceTree = "<group>"; };
 		C9DEA9EEAB97026641E0EC28 /* HintChipsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HintChipsView.swift; sourceTree = "<group>"; };
 		E1ADDBCF98AAFB8D1AFF5CD2 /* PaginationControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaginationControls.swift; sourceTree = "<group>"; };
 		E22493EBB28DCC29CD142CFB /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		E7BCB925EF0A22DD6E1BC696 /* BrowseViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowseViewModel.swift; sourceTree = "<group>"; };
-		E9F5C78F05D75FAF41B9312E /* WhiskeyWednesdayTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WhiskeyWednesdayTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E9F5C78F05D75FAF41B9312E /* WhiskeyWednesdayTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WhiskeyWednesdayTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		EFE5276B13BF0F0087A01B28 /* SearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchViewModel.swift; sourceTree = "<group>"; };
 		F4B5F600C4E8442A3E2B0813 /* ParsedTermsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParsedTermsView.swift; sourceTree = "<group>"; };
 		F5F26B7B3FF1772C7024BD84 /* QueryBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryBuilderTests.swift; sourceTree = "<group>"; };
@@ -101,6 +107,7 @@
 		0B3583D4B3C4F9183B4B0C91 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				AA22BB33CC44DD55EE66FF77 /* CategoryChipView.swift */,
 				C9DEA9EEAB97026641E0EC28 /* HintChipsView.swift */,
 				652401791E05525D91518A68 /* LoadingView.swift */,
 				E1ADDBCF98AAFB8D1AFF5CD2 /* PaginationControls.swift */,
@@ -163,6 +170,7 @@
 				906D5D3AAE3132B36014A933 /* FavoriteScotch.swift */,
 				515300E9546F93DBE3BD3E8C /* ParsedQuery.swift */,
 				747F3AB692AECCBB7EA5840E /* ScotchReview.swift */,
+				AA11BB22CC33DD44EE55FF66 /* WhiskeyCategory.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -172,6 +180,7 @@
 			children = (
 				F5F26B7B3FF1772C7024BD84 /* QueryBuilderTests.swift */,
 				0DC864B9171C85048C8EB2E9 /* QueryParserTests.swift */,
+				AA33BB44CC55DD66EE77FF88 /* WhiskeyCategoryTests.swift */,
 			);
 			path = WhiskeyWednesdayTests;
 			sourceTree = "<group>";
@@ -287,6 +296,9 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
+				KnownAssetTags = (
+					New,
+				);
 				LastUpgradeCheck = 1600;
 			};
 			buildConfigurationList = 68D1B3D3E8344735D008B727 /* Build configuration list for PBXProject "WhiskeyWednesday" */;
@@ -327,6 +339,7 @@
 			files = (
 				EF0C4D3E5A1DC45E999AC3A9 /* QueryBuilderTests.swift in Sources */,
 				3547B269CA8F766E065445F3 /* QueryParserTests.swift in Sources */,
+				AA33BB44CC55DD66EE77FF01 /* WhiskeyCategoryTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -335,6 +348,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				3CB14C2176382CC9C96F9653 /* AppTheme.swift in Sources */,
+				AA22BB33CC44DD55EE66FF01 /* CategoryChipView.swift in Sources */,
+				AA11BB22CC33DD44EE55FF01 /* WhiskeyCategory.swift in Sources */,
 				9156392FD1080BCFF0B1AB49 /* BrowseView.swift in Sources */,
 				CC481E72C431C1D32FEE0B71 /* BrowseViewModel.swift in Sources */,
 				0E6B65972F57E3E600E94641 /* User.swift in Sources */,
@@ -380,7 +395,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				DEVELOPMENT_TEAM = D3T6P3UGNZ;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_ITSEncryptionExportComplianceCode = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -400,6 +417,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				DEVELOPMENT_TEAM = D3T6P3UGNZ;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -422,6 +440,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				DEVELOPMENT_TEAM = D3T6P3UGNZ;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -474,7 +493,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_TESTABILITY = YES;
+				ENABLE_TESTABILITY = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -506,7 +525,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				DEVELOPMENT_TEAM = D3T6P3UGNZ;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_ITSEncryptionExportComplianceCode = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -557,6 +578,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;

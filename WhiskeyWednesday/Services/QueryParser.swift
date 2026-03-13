@@ -69,6 +69,22 @@ struct QueryParser {
             result.parsedTerms.append("Currency: \(symbol)")
         }
 
+        // Pattern 6: Category keywords
+        let categoryKeywords: [(String, WhiskeyCategory)] = [
+            ("bourbon", .bourbon), ("scotch", .scotch), ("irish", .irish),
+            ("rye", .rye), ("japanese", .japanese), ("canadian", .canadian),
+            ("tennessee", .tennessee)
+        ]
+        let categoryNames = categoryKeywords.map { $0.0 }.joined(separator: "|")
+        let categoryPattern = #"\b("# + categoryNames + #")\b"#
+        let categoryMatches = regexCaptures(categoryPattern, in: queryLower)
+        if let firstMatch = categoryMatches.first,
+           let matched = categoryKeywords.first(where: { $0.0 == firstMatch }) {
+            result.categoryFilter = matched.1
+            result.mustClauses.append(["term": ["category": matched.1.rawValue]])
+            result.parsedTerms.append("Category: \(matched.1.displayName)")
+        }
+
         // Build remaining text by stripping matched tokens
         var remaining = query
         remaining = regexReplace(quotedPattern, in: remaining, with: "")
@@ -76,6 +92,7 @@ struct QueryParser {
         remaining = regexReplace(overPattern, in: remaining, with: "", caseInsensitive: true)
         remaining = regexReplace(betweenPattern, in: remaining, with: "", caseInsensitive: true)
         remaining = regexReplace(currencyPattern, in: remaining, with: "", caseInsensitive: true)
+        remaining = regexReplace(categoryPattern, in: remaining, with: "", caseInsensitive: true)
         remaining = regexReplace(
             #"\b(and|or|the|a|an|in|with|for)\b"#,
             in: remaining, with: " ", caseInsensitive: true

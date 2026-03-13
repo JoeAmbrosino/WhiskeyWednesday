@@ -26,30 +26,66 @@ struct BrowseView: View {
                         .padding(.top, 8)
                     }
                 } else {
-                    List {
-                        Section {
-                            ForEach(viewModel.filteredNames, id: \.self) { name in
-                                NavigationLink(value: name) {
-                                    HStack {
-                                        Image(systemName: "wineglass")
-                                            .foregroundColor(AppTheme.accent)
-                                            .frame(width: 24)
-                                        Text(name)
-                                            .foregroundColor(AppTheme.textPrimary)
+                    VStack(spacing: 0) {
+                        // Category filter chips
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                Button {
+                                    viewModel.selectedCategory = nil
+                                } label: {
+                                    Text("All")
+                                        .font(.caption)
+                                        .fontWeight(viewModel.selectedCategory == nil ? .semibold : .regular)
+                                        .foregroundColor(viewModel.selectedCategory == nil ? .white : AppTheme.accent)
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 6)
+                                        .background(viewModel.selectedCategory == nil ? AppTheme.accent : AppTheme.accent.opacity(0.15))
+                                        .cornerRadius(16)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 16)
+                                                .stroke(AppTheme.accent.opacity(viewModel.selectedCategory == nil ? 0 : 0.4), lineWidth: 1)
+                                        )
+                                }
+                                ForEach(WhiskeyCategory.allCases, id: \.self) { category in
+                                    CategoryChipView(
+                                        category: category,
+                                        isSelected: viewModel.selectedCategory == category
+                                    ) {
+                                        viewModel.selectedCategory =
+                                            viewModel.selectedCategory == category ? nil : category
                                     }
                                 }
-                                .listRowBackground(AppTheme.cardBackground)
                             }
-                        } header: {
-                            Text("\(viewModel.filteredNames.count) scotches")
-                                .foregroundColor(AppTheme.textSecondary)
+                            .padding(.horizontal)
+                            .padding(.vertical, 8)
                         }
-                    }
-                    .listStyle(.plain)
-                    .scrollContentBackground(.hidden)
-                    .searchable(text: $viewModel.filterText, prompt: "Filter by name...")
-                    .refreshable {
-                        await viewModel.loadNames()
+
+                        List {
+                            Section {
+                                ForEach(viewModel.filteredNames, id: \.self) { name in
+                                    NavigationLink(value: name) {
+                                        HStack(spacing: 10) {
+                                            let cat = viewModel.category(for: name)
+                                            Image(systemName: cat.icon)
+                                                .foregroundColor(cat.color)
+                                                .frame(width: 24)
+                                            Text(name)
+                                                .foregroundColor(AppTheme.textPrimary)
+                                        }
+                                    }
+                                    .listRowBackground(AppTheme.cardBackground)
+                                }
+                            } header: {
+                                Text("\(viewModel.filteredNames.count) whiskeys")
+                                    .foregroundColor(AppTheme.textSecondary)
+                            }
+                        }
+                        .listStyle(.plain)
+                        .scrollContentBackground(.hidden)
+                        .searchable(text: $viewModel.filterText, prompt: "Filter by name...")
+                        .refreshable {
+                            await viewModel.loadNames()
+                        }
                     }
                 }
             }

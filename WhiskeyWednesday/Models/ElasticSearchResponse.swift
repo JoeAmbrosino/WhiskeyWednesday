@@ -25,10 +25,11 @@ struct ESSearchResponse: Codable {
         let description: String?
         let price: AnyCodableValue?
         let currency: String?
+        let category: String?
         let Price: AnyCodableValue?
 
         enum CodingKeys: String, CodingKey {
-            case name, description, price, currency
+            case name, description, price, currency, category
             case Price
         }
     }

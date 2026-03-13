@@ -19,6 +19,16 @@ enum AppTheme {
     static let priceGreen = Color(hex: "49cc90")
     static let linkBlue = Color(hex: "61affe")
 
+    // Category Colors
+    static let categoryBourbon = Color(hex: "d4812a")
+    static let categoryScotch = Color(hex: "c4913f")
+    static let categoryIrish = Color(hex: "5cb85c")
+    static let categoryRye = Color(hex: "b8860b")
+    static let categoryJapanese = Color(hex: "e06c75")
+    static let categoryCanadian = Color(hex: "5bc0de")
+    static let categoryTennessee = Color(hex: "9b59b6")
+    static let categoryOther = Color(hex: "7f8c8d")
+
     // Gradients
     static let accentGradient = LinearGradient(
         colors: [accent, accentRed],

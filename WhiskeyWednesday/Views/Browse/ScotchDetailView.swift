@@ -33,6 +33,17 @@ struct ScotchDetailView: View {
                                     .foregroundColor(AppTheme.accent)
                                     .multilineTextAlignment(.center)
 
+                                if let category = reviews.first?.category {
+                                    HStack(spacing: 4) {
+                                        Image(systemName: category.icon)
+                                            .font(.caption)
+                                        Text(category.displayName)
+                                            .font(.subheadline)
+                                            .fontWeight(.medium)
+                                    }
+                                    .foregroundColor(category.color)
+                                }
+
                                 Text("\(reviews.count) review\(reviews.count == 1 ? "" : "s")")
                                     .font(.subheadline)
                                     .foregroundColor(AppTheme.textSecondary)

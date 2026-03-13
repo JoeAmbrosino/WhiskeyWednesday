@@ -5,6 +5,7 @@ struct ParsedQuery {
     var shouldClauses: [[String: Any]] = []
     var parsedTerms: [String] = []
     var priceFilters: [(type: PriceFilterType, value: Double)] = []
+    var categoryFilter: WhiskeyCategory?
     var remainingText: String = ""
 
     enum PriceFilterType {

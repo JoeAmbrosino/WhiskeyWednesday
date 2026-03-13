@@ -13,7 +13,8 @@ final class SearchViewModel: ObservableObject {
     let pageSize = 20
     let hintChips = [
         "smoky", "under 50", "fruity sweet",
-        "GBP over 100", "between 30 and 60", "\"Highland Park\""
+        "GBP over 100", "between 30 and 60", "\"Highland Park\"",
+        "bourbon", "japanese", "irish"
     ]
 
     private let client = ElasticSearchClient.shared
@@ -42,6 +43,8 @@ final class SearchViewModel: ObservableObject {
             var reviews = response.hits.hits.map { hit -> ScotchReview in
                 let src = hit._source
                 let priceRaw = src.price?.stringValue ?? src.Price?.stringValue
+                let category = src.category.flatMap { WhiskeyCategory(rawValue: $0) }
+                    ?? WhiskeyCategory.classify(name: src.name ?? "", description: src.description ?? "")
                 return ScotchReview(
                     id: hit._id,
                     name: src.name ?? "Unknown",
@@ -49,6 +52,7 @@ final class SearchViewModel: ObservableObject {
                     price: priceRaw,
                     currency: src.currency,
                     score: hit._score,
+                    category: category,
                     nameHighlight: hit.highlight?.name?.first,
                     descriptionHighlight: hit.highlight?.description?.first
                 )

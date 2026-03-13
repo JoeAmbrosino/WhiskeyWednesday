@@ -7,6 +7,7 @@ struct ScotchReview: Identifiable, Hashable {
     let price: String?
     let currency: String?
     let score: Double?
+    var category: WhiskeyCategory?
     var nameHighlight: String?
     var descriptionHighlight: String?
 

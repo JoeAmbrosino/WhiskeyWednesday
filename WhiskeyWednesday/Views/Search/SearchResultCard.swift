@@ -24,6 +24,16 @@ struct SearchResultCard: View {
                     .foregroundColor(AppTheme.priceGreen)
             }
 
+            if let category = review.category {
+                HStack(spacing: 4) {
+                    Image(systemName: category.icon)
+                        .font(.caption2)
+                    Text(category.displayName)
+                        .font(.caption)
+                }
+                .foregroundColor(category.color)
+            }
+
             if let highlight = review.descriptionHighlight {
                 Text(highlight.highlightedAttributedString)
                     .font(.subheadline)
