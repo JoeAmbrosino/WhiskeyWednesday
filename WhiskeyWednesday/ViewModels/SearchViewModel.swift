@@ -13,7 +13,7 @@ final class SearchViewModel: ObservableObject {
     let pageSize = 20
     let hintChips = [
         "smoky", "under 50", "fruity sweet",
-        "GBP over 100", "between 30 and 60", "\"Highland Park\"",
+        "USD over 100", "between 30 and 60", "\"Highland Park\"",
         "bourbon", "japanese", "irish"
     ]
 
