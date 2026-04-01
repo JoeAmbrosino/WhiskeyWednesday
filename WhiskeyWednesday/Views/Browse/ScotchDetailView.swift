@@ -26,67 +26,43 @@ struct ScotchDetailView: View {
                             }
                             .padding(.vertical, 60)
                         } else {
-                            // Header
-                            VStack(spacing: 8) {
+                            // MARK: Header
+                            VStack(spacing: 10) {
                                 Text(scotchName)
-                                    .font(.title.bold())
+                                    .font(.title2.bold())
                                     .foregroundColor(AppTheme.accent)
                                     .multilineTextAlignment(.center)
 
                                 if let category = reviews.first?.category {
-                                    HStack(spacing: 4) {
+                                    HStack(spacing: 5) {
                                         Image(systemName: category.icon)
                                             .font(.caption)
                                         Text(category.displayName)
-                                            .font(.subheadline)
-                                            .fontWeight(.medium)
+                                            .font(.subheadline.weight(.medium))
                                     }
                                     .foregroundColor(category.color)
                                 }
 
                                 Text("\(reviews.count) review\(reviews.count == 1 ? "" : "s")")
-                                    .font(.subheadline)
+                                    .font(.caption)
                                     .foregroundColor(AppTheme.textSecondary)
                             }
                             .padding(.top, 8)
 
-                            // Reviews
+                            // MARK: Standard Info Card
+                            if let standard = viewModel.relatedStandard {
+                                StandardInfoCard(standard: standard)
+                            }
+
+                            // MARK: Review Cards
                             ForEach(reviews) { review in
-                                VStack(alignment: .leading, spacing: 12) {
-                                    HStack {
-                                        Text(review.priceDisplay)
-                                            .font(.title3.bold())
-                                            .foregroundColor(AppTheme.priceGreen)
-
-                                        Spacer()
-
-                                        Button {
-                                            guard let user = authManager.currentUser else { return }
-                                            Task {
-                                                await favoritesVM.toggle(review, userUUID: user.id.uuidString)
-                                            }
-                                        } label: {
-                                            Image(systemName: favoritesVM.isFavorite(review.id)
-                                                  ? "heart.fill" : "heart")
-                                                .font(.title3)
-                                                .foregroundColor(
-                                                    favoritesVM.isFavorite(review.id)
-                                                    ? AppTheme.accentRed : AppTheme.textSecondary
-                                                )
-                                        }
+                                ReviewDetailCard(
+                                    review: review,
+                                    isFavorite: favoritesVM.isFavorite(review.id),
+                                    onToggle: {
+                                        guard let user = authManager.currentUser else { return }
+                                        Task { await favoritesVM.toggle(review, userUUID: user.id.uuidString) }
                                     }
-
-                                    Text(review.description)
-                                        .font(.body)
-                                        .foregroundColor(AppTheme.textPrimary)
-                                        .lineSpacing(4)
-                                }
-                                .padding(16)
-                                .background(AppTheme.cardBackground)
-                                .cornerRadius(12)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(AppTheme.border, lineWidth: 1)
                                 )
                             }
                         }
@@ -99,5 +75,109 @@ struct ScotchDetailView: View {
         .task {
             await viewModel.loadDetail(name: scotchName)
         }
+    }
+}
+
+// MARK: - Standard Info Card
+
+private struct StandardInfoCard: View {
+    let standard: WhiskeyStandard
+
+    private var source: WhiskeyStandardSource? {
+        WhiskeyStandardSource.all.first { $0.sourceId == standard.source }
+    }
+
+    var body: some View {
+        let accentColor = source?.color ?? AppTheme.accent
+
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text(source?.flag ?? "📋")
+                    .font(.title3)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(standard.categoryName)
+                        .font(.caption.bold())
+                        .foregroundColor(accentColor)
+                    Text(source?.legalFramework ?? standard.source)
+                        .font(.caption2)
+                        .foregroundColor(AppTheme.textSecondary)
+                }
+                Spacer()
+                if let gi = standard.giStatus, gi.contains("Protected") {
+                    Text("GI Protected")
+                        .font(.caption2.bold())
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(accentColor)
+                        .cornerRadius(4)
+                }
+            }
+
+            if let definition = standard.definition {
+                Text(definition)
+                    .font(.caption)
+                    .foregroundColor(AppTheme.textSecondary)
+                    .lineLimit(3)
+            }
+        }
+        .padding(12)
+        .background(AppTheme.cardBackground)
+        .cornerRadius(12)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(accentColor.opacity(0.4), lineWidth: 1)
+        )
+    }
+}
+
+// MARK: - Individual Review Card
+
+private struct ReviewDetailCard: View {
+    let review: ScotchReview
+    let isFavorite: Bool
+    let onToggle: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            // Price, score and favorite
+            HStack(alignment: .center) {
+                Text(review.priceDisplay)
+                    .font(.title3.bold())
+                    .foregroundColor(AppTheme.priceGreen)
+
+                if let score = review.score {
+                    Spacer()
+                    HStack(spacing: 4) {
+                        Image(systemName: "star.fill")
+                            .font(.caption)
+                            .foregroundColor(AppTheme.accent)
+                        Text(String(format: "%.0f pts", score))
+                            .font(.subheadline.bold())
+                            .foregroundColor(AppTheme.accent)
+                    }
+                }
+
+                Spacer()
+
+                Button(action: onToggle) {
+                    Image(systemName: isFavorite ? "heart.fill" : "heart")
+                        .font(.title3)
+                        .foregroundColor(isFavorite ? AppTheme.accentRed : AppTheme.textSecondary)
+                }
+            }
+
+            Text(review.description)
+                .font(.body)
+                .foregroundColor(AppTheme.textPrimary)
+                .lineSpacing(4)
+        }
+        .padding(16)
+        .background(AppTheme.cardBackground)
+        .cornerRadius(12)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(AppTheme.border, lineWidth: 1)
+        )
     }
 }

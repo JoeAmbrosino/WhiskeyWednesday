@@ -9,6 +9,7 @@ final class BrowseViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var selectedDetail: [ScotchReview]?
     @Published var isLoadingDetail: Bool = false
+    @Published var relatedStandard: WhiskeyStandard?
 
     private let client = ElasticSearchClient.shared
     private var nameCategories: [String: WhiskeyCategory] = [:]
@@ -50,9 +51,10 @@ final class BrowseViewModel: ObservableObject {
 
     func loadDetail(name: String) async {
         isLoadingDetail = true
+        relatedStandard = nil
         do {
             let response = try await client.details(name: name)
-            selectedDetail = response.hits.hits.map { hit in
+            let reviews = response.hits.hits.map { hit -> ScotchReview in
                 let src = hit._source
                 let priceRaw = src.price?.stringValue ?? src.Price?.stringValue
                 let category = src.category.flatMap { WhiskeyCategory(rawValue: $0) }
@@ -64,8 +66,13 @@ final class BrowseViewModel: ObservableObject {
                     price: priceRaw,
                     currency: src.currency,
                     score: nil,
-                    category: category
+                    category: category,
+                    standardId: src.standardId
                 )
+            }
+            selectedDetail = reviews
+            if let standardId = reviews.first?.standardId {
+                relatedStandard = try? await client.fetchStandard(id: standardId)
             }
         } catch {
             selectedDetail = []

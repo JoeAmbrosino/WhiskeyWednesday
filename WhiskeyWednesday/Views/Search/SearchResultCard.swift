@@ -1,6 +1,9 @@
 import SwiftUI
 
-struct SearchResultCard: View {
+struct SearchResultCard: View, Equatable {
+    nonisolated static func == (lhs: SearchResultCard, rhs: SearchResultCard) -> Bool {
+        lhs.review.id == rhs.review.id && lhs.isFavorite == rhs.isFavorite
+    }
     let review: ScotchReview
     let isFavorite: Bool
     let onToggleFavorite: () -> Void

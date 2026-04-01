@@ -46,7 +46,7 @@ struct BrowseView: View {
                                                 .stroke(AppTheme.accent.opacity(viewModel.selectedCategory == nil ? 0 : 0.4), lineWidth: 1)
                                         )
                                 }
-                                ForEach(WhiskeyCategory.allCases, id: \.self) { category in
+                                ForEach(WhiskeyCategory.allCases.filter { $0 != .canadian }, id: \.self) { category in
                                     CategoryChipView(
                                         category: category,
                                         isSelected: viewModel.selectedCategory == category
@@ -92,6 +92,16 @@ struct BrowseView: View {
         }
         .navigationTitle("Browse")
         .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                NavigationLink {
+                    StandardsView()
+                } label: {
+                    Image(systemName: "book.pages")
+                        .foregroundColor(AppTheme.accent)
+                }
+            }
+        }
         .navigationDestination(for: String.self) { name in
             ScotchDetailView(scotchName: name)
         }

@@ -34,9 +34,23 @@ struct FavoriteScotch: Identifiable, Codable {
         self.userUUID = userUUID
     }
 
+    private static let priceFormatter: NumberFormatter = {
+        let f = NumberFormatter()
+        f.numberStyle = .decimal
+        f.maximumFractionDigits = 0
+        return f
+    }()
+
     var priceDisplay: String {
         guard let price = price, !price.isEmpty else { return "N/A" }
         let curr = currency ?? ""
+        let stripped = price.replacingOccurrences(of: ",", with: "")
+        let firstPart = String(stripped.split(separator: "/").first ?? Substring(stripped))
+        let numStr = firstPart.trimmingCharacters(in: CharacterSet(charactersIn: "$").union(.whitespaces))
+        if let val = Double(numStr), val > 0 {
+            let formatted = Self.priceFormatter.string(from: NSNumber(value: val.rounded())) ?? "\(Int(val.rounded()))"
+            return "\(curr)\(formatted)"
+        }
         return "\(curr)\(price)"
     }
 }

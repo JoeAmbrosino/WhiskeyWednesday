@@ -120,6 +120,109 @@ final class ElasticSearchClient: Sendable {
         return response.hits.hits.map { $0._source }
     }
 
+    // MARK: - Reference Standards
+
+    func fetchStandards() async throws -> [WhiskeyStandard] {
+        let body: [String: Any] = [
+            "size": 100,
+            "query": ["match_all": [:]],
+            "sort": [
+                ["source": ["order": "asc"]],
+                ["category_name.keyword": ["order": "asc"]]
+            ]
+        ]
+        let data = try await post(path: "/whiskey_reference_standards/_search", body: body)
+        let response = try JSONDecoder().decode(ESStandardsResponse.self, from: data)
+        return response.hits.hits.map { $0._source }
+    }
+
+    // MARK: - Single Standard Lookup
+
+    func fetchStandard(id: String) async throws -> WhiskeyStandard? {
+        let data = try await get(path: "/whiskey_reference_standards/_doc/\(id)")
+        let response = try JSONDecoder().decode(ESStandardGetResponse.self, from: data)
+        return response._source
+    }
+
+    // MARK: - Reviews by Standard
+
+    func fetchReviewsByStandard(standardId: String, size: Int = 100) async throws -> [ScotchReview] {
+        let body: [String: Any] = [
+            "size": size,
+            "query": ["term": ["standard_id.keyword": standardId]],
+            "sort": [["review_point": ["order": "desc"]]]
+        ]
+        let data = try await post(path: "/\(index)/_search", body: body)
+        let response = try JSONDecoder().decode(ESSearchResponse.self, from: data)
+        return response.hits.hits.compactMap { hit in
+            guard let name = hit._source.name else { return nil }
+            let src = hit._source
+            let priceRaw = src.price?.stringValue ?? src.Price?.stringValue
+            let category = src.category.flatMap { WhiskeyCategory(rawValue: $0) }
+                ?? WhiskeyCategory.classify(name: name, description: src.description ?? "")
+            return ScotchReview(
+                id: hit._id,
+                name: name,
+                description: src.description ?? "",
+                price: priceRaw,
+                currency: src.currency,
+                score: src.reviewPoint.map { Double($0) },
+                category: category,
+                standardId: src.standardId
+            )
+        }
+    }
+
+    // MARK: - Featured Whiskey
+
+    private let featuredIndex = "whiskey_featured"
+
+    private var iso8601Decoder: JSONDecoder {
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .iso8601
+        return d
+    }
+
+    func fetchCurrentFeatured() async throws -> FeaturedWhiskey? {
+        let body: [String: Any] = [
+            "size": 1,
+            "query": ["match_all": [:]],
+            "sort": [["featured_date": ["order": "desc"]]]
+        ]
+        let data = try await post(path: "/\(featuredIndex)/_search", body: body)
+        let response = try iso8601Decoder.decode(ESFeaturedResponse.self, from: data)
+        guard let hit = response.hits.hits.first else { return nil }
+        let src = hit._source
+        return FeaturedWhiskey(id: hit._id, scotchName: src.scotchName,
+                               featuredDate: src.featuredDate, setBy: src.setBy, notes: src.notes)
+    }
+
+    func fetchFeaturedHistory() async throws -> [FeaturedWhiskey] {
+        let body: [String: Any] = [
+            "size": 50,
+            "query": ["match_all": [:]],
+            "sort": [["featured_date": ["order": "desc"]]]
+        ]
+        let data = try await post(path: "/\(featuredIndex)/_search", body: body)
+        let response = try iso8601Decoder.decode(ESFeaturedResponse.self, from: data)
+        return response.hits.hits.map { hit in
+            let src = hit._source
+            return FeaturedWhiskey(id: hit._id, scotchName: src.scotchName,
+                                   featuredDate: src.featuredDate, setBy: src.setBy, notes: src.notes)
+        }
+    }
+
+    @discardableResult
+    func setFeaturedWhiskey(name: String, setBy: String, notes: String?) async throws -> Data {
+        var body: [String: Any] = [
+            "scotch_name": name,
+            "featured_date": ISO8601DateFormatter().string(from: Date()),
+            "set_by": setBy
+        ]
+        if let notes, !notes.isEmpty { body["notes"] = notes }
+        return try await post(path: "/\(featuredIndex)/_doc", body: body)
+    }
+
     // MARK: - Private HTTP Methods
 
     private func get(path: String) async throws -> Data {

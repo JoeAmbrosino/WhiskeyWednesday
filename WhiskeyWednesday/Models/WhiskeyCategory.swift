@@ -98,7 +98,7 @@ enum WhiskeyCategory: String, CaseIterable, Codable, Hashable {
             return .scotch
         }
 
-        // Default to scotch since data is from scotch_review index
-        return .scotch
+        // Default to other — index now covers multiple whiskey origins
+        return .other
     }
 }

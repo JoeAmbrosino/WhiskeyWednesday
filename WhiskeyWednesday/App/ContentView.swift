@@ -21,6 +21,13 @@ struct ContentView: View {
             }
 
             NavigationStack {
+                StandardsView()
+            }
+            .tabItem {
+                Label("Standards", systemImage: "book.pages")
+            }
+
+            NavigationStack {
                 FavoritesView()
             }
             .tabItem {

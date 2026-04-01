@@ -9,6 +9,7 @@ final class SearchViewModel: ObservableObject {
     @Published var currentPage: Int = 0
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
+    @Published var reviewCount: Int = 0
 
     let pageSize = 20
     let hintChips = [
@@ -18,6 +19,19 @@ final class SearchViewModel: ObservableObject {
     ]
 
     private let client = ElasticSearchClient.shared
+
+    func loadReviewCount() async {
+        guard reviewCount == 0 else { return }   // only fetch once
+        reviewCount = (try? await client.count()) ?? 0
+    }
+
+    func clearResults() {
+        query = ""
+        results = []
+        totalResults = 0
+        parsedTerms = []
+        errorMessage = nil
+    }
 
     func search(resetPage: Bool = true) async {
         guard !query.trimmingCharacters(in: .whitespaces).isEmpty else { return }
@@ -53,6 +67,7 @@ final class SearchViewModel: ObservableObject {
                     currency: src.currency,
                     score: hit._score,
                     category: category,
+                    standardId: src.standardId,
                     nameHighlight: hit.highlight?.name?.first,
                     descriptionHighlight: hit.highlight?.description?.first
                 )

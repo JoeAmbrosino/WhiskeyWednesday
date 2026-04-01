@@ -81,7 +81,13 @@ struct QueryParser {
         if let firstMatch = categoryMatches.first,
            let matched = categoryKeywords.first(where: { $0.0 == firstMatch }) {
             result.categoryFilter = matched.1
-            result.mustClauses.append(["term": ["category": matched.1.rawValue]])
+            result.shouldClauses.append([
+                "multi_match": [
+                    "query": firstMatch,
+                    "fields": ["name^3", "description^2"],
+                    "type": "best_fields"
+                ] as [String: Any]
+            ])
             result.parsedTerms.append("Category: \(matched.1.displayName)")
         }
 

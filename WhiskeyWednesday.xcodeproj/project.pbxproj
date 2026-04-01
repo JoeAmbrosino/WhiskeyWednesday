@@ -14,6 +14,15 @@
 		0E6B659B2F57E3FC00E94641 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E6B659A2F57E3FC00E94641 /* LoginView.swift */; };
 		0E6B659D2F57E42600E94641 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E6B659C2F57E42600E94641 /* ProfileView.swift */; };
 		0E6B659F2F57E45E00E94641 /* AUTHENTICATION_FEATURE.md in Resources */ = {isa = PBXBuildFile; fileRef = 0E6B659E2F57E45E00E94641 /* AUTHENTICATION_FEATURE.md */; };
+		0E8BCC532F7C9D5700ADB35F /* WhiskeyStandard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8BCC522F7C9D5700ADB35F /* WhiskeyStandard.swift */; };
+		0E8BCC552F7C9D7900ADB35F /* StandardsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8BCC542F7C9D7900ADB35F /* StandardsViewModel.swift */; };
+		0E8BCC582F7C9DAE00ADB35F /* StandardCategoryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8BCC572F7C9DAE00ADB35F /* StandardCategoryCard.swift */; };
+		0E8BCC5A2F7C9DC800ADB35F /* StandardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8BCC592F7C9DC800ADB35F /* StandardsView.swift */; };
+		0E8BCC5C2F7CA4C800ADB35F /* StandardReviewsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8BCC5B2F7CA4C800ADB35F /* StandardReviewsView.swift */; };
+		0E8BCC5E2F7CB46B00ADB35F /* BottleScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8BCC5D2F7CB46B00ADB35F /* BottleScannerView.swift */; };
+		0E8BCC602F7CCE8000ADB35F /* FeaturedWhiskey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8BCC5F2F7CCE8000ADB35F /* FeaturedWhiskey.swift */; };
+		0E8BCC622F7CCEA000ADB35F /* FeaturedWhiskeyViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8BCC612F7CCEA000ADB35F /* FeaturedWhiskeyViewModel.swift */; };
+		0E8BCC642F7CCEB100ADB35F /* FeaturedWhiskeyCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8BCC632F7CCEB100ADB35F /* FeaturedWhiskeyCard.swift */; };
 		1A57700ADE7706673415CEBE /* QueryParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D54B1E57815FE2C6CB96ED5 /* QueryParser.swift */; };
 		1E89B7C573A4661F9B1980FF /* ScotchDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2432AF863B2CE68BCAA9A0F /* ScotchDetailView.swift */; };
 		2B54F3EF57DE3063DDE1D417 /* FavoritesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01974B44F8A689B849B2EF83 /* FavoritesViewModel.swift */; };
@@ -62,6 +71,15 @@
 		0E6B659A2F57E3FC00E94641 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		0E6B659C2F57E42600E94641 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		0E6B659E2F57E45E00E94641 /* AUTHENTICATION_FEATURE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = AUTHENTICATION_FEATURE.md; sourceTree = "<group>"; };
+		0E8BCC522F7C9D5700ADB35F /* WhiskeyStandard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhiskeyStandard.swift; sourceTree = "<group>"; };
+		0E8BCC542F7C9D7900ADB35F /* StandardsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StandardsViewModel.swift; sourceTree = "<group>"; };
+		0E8BCC572F7C9DAE00ADB35F /* StandardCategoryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StandardCategoryCard.swift; sourceTree = "<group>"; };
+		0E8BCC592F7C9DC800ADB35F /* StandardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StandardsView.swift; sourceTree = "<group>"; };
+		0E8BCC5B2F7CA4C800ADB35F /* StandardReviewsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StandardReviewsView.swift; sourceTree = "<group>"; };
+		0E8BCC5D2F7CB46B00ADB35F /* BottleScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottleScannerView.swift; sourceTree = "<group>"; };
+		0E8BCC5F2F7CCE8000ADB35F /* FeaturedWhiskey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeaturedWhiskey.swift; sourceTree = "<group>"; };
+		0E8BCC612F7CCEA000ADB35F /* FeaturedWhiskeyViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeaturedWhiskeyViewModel.swift; sourceTree = "<group>"; };
+		0E8BCC632F7CCEB100ADB35F /* FeaturedWhiskeyCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeaturedWhiskeyCard.swift; sourceTree = "<group>"; };
 		129580D476356AA215C9B6FD /* BrowseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowseView.swift; sourceTree = "<group>"; };
 		153D11A556E7C5E7FE0F2CE3 /* ElasticSearchResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElasticSearchResponse.swift; sourceTree = "<group>"; };
 		1D54B1E57815FE2C6CB96ED5 /* QueryParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryParser.swift; sourceTree = "<group>"; };
@@ -116,6 +134,16 @@
 			path = Shared;
 			sourceTree = "<group>";
 		};
+		0E8BCC562F7C9D9D00ADB35F /* Standards */ = {
+			isa = PBXGroup;
+			children = (
+				0E8BCC572F7C9DAE00ADB35F /* StandardCategoryCard.swift */,
+				0E8BCC592F7C9DC800ADB35F /* StandardsView.swift */,
+				0E8BCC5B2F7CA4C800ADB35F /* StandardReviewsView.swift */,
+			);
+			path = Standards;
+			sourceTree = "<group>";
+		};
 		3E6EE2455808C8CDBA0F419C /* Services */ = {
 			isa = PBXGroup;
 			children = (
@@ -140,6 +168,8 @@
 				E7BCB925EF0A22DD6E1BC696 /* BrowseViewModel.swift */,
 				01974B44F8A689B849B2EF83 /* FavoritesViewModel.swift */,
 				EFE5276B13BF0F0087A01B28 /* SearchViewModel.swift */,
+				0E8BCC542F7C9D7900ADB35F /* StandardsViewModel.swift */,
+				0E8BCC612F7CCEA000ADB35F /* FeaturedWhiskeyViewModel.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -159,6 +189,8 @@
 				6022BCE8A6F70E8004F63824 /* SearchResultsList.swift */,
 				2A551D5DB7028F63A7B3656F /* SearchView.swift */,
 				0E6B659E2F57E45E00E94641 /* AUTHENTICATION_FEATURE.md */,
+				0E8BCC5D2F7CB46B00ADB35F /* BottleScannerView.swift */,
+				0E8BCC632F7CCEB100ADB35F /* FeaturedWhiskeyCard.swift */,
 			);
 			path = Search;
 			sourceTree = "<group>";
@@ -171,6 +203,8 @@
 				515300E9546F93DBE3BD3E8C /* ParsedQuery.swift */,
 				747F3AB692AECCBB7EA5840E /* ScotchReview.swift */,
 				AA11BB22CC33DD44EE55FF66 /* WhiskeyCategory.swift */,
+				0E8BCC522F7C9D5700ADB35F /* WhiskeyStandard.swift */,
+				0E8BCC5F2F7CCE8000ADB35F /* FeaturedWhiskey.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -222,6 +256,7 @@
 				B8E7E083208B0ED31895FFD0 /* Favorites */,
 				89F26D9FF394DA9674CAEBFD /* Search */,
 				0B3583D4B3C4F9183B4B0C91 /* Shared */,
+				0E8BCC562F7C9D9D00ADB35F /* Standards */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -299,7 +334,7 @@
 				KnownAssetTags = (
 					New,
 				);
-				LastUpgradeCheck = 1600;
+				LastUpgradeCheck = 2640;
 			};
 			buildConfigurationList = 68D1B3D3E8344735D008B727 /* Build configuration list for PBXProject "WhiskeyWednesday" */;
 			compatibilityVersion = "Xcode 14.0";
@@ -347,8 +382,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0E8BCC532F7C9D5700ADB35F /* WhiskeyStandard.swift in Sources */,
+				0E8BCC642F7CCEB100ADB35F /* FeaturedWhiskeyCard.swift in Sources */,
 				3CB14C2176382CC9C96F9653 /* AppTheme.swift in Sources */,
 				AA22BB33CC44DD55EE66FF01 /* CategoryChipView.swift in Sources */,
+				0E8BCC622F7CCEA000ADB35F /* FeaturedWhiskeyViewModel.swift in Sources */,
+				0E8BCC552F7C9D7900ADB35F /* StandardsViewModel.swift in Sources */,
+				0E8BCC582F7C9DAE00ADB35F /* StandardCategoryCard.swift in Sources */,
 				AA11BB22CC33DD44EE55FF01 /* WhiskeyCategory.swift in Sources */,
 				9156392FD1080BCFF0B1AB49 /* BrowseView.swift in Sources */,
 				CC481E72C431C1D32FEE0B71 /* BrowseViewModel.swift in Sources */,
@@ -357,16 +397,19 @@
 				310368A00F06C282718E7DB1 /* ElasticSearchClient.swift in Sources */,
 				7861E6BA9C9F6073BACAC560 /* ElasticSearchResponse.swift in Sources */,
 				0E6B65992F57E3ED00E94641 /* AuthenticationManager.swift in Sources */,
+				0E8BCC5E2F7CB46B00ADB35F /* BottleScannerView.swift in Sources */,
 				8560E173AEDC70CBA4A75630 /* FavoriteScotch.swift in Sources */,
 				44B7B5187C6666D95BAABB57 /* FavoritesView.swift in Sources */,
 				2B54F3EF57DE3063DDE1D417 /* FavoritesViewModel.swift in Sources */,
 				741CC9CD8C6F153F5C06C3A4 /* HintChipsView.swift in Sources */,
 				0E6B659D2F57E42600E94641 /* ProfileView.swift in Sources */,
 				660B43C4339638328149E263 /* LoadingView.swift in Sources */,
+				0E8BCC5A2F7C9DC800ADB35F /* StandardsView.swift in Sources */,
 				DC1184AF121BFA81C2C70F48 /* PaginationControls.swift in Sources */,
 				09D5FF65CD29833595D8350F /* ParsedQuery.swift in Sources */,
 				40DCD470D8E7AA41EA3B0114 /* ParsedTermsView.swift in Sources */,
 				079F6439ECF918B1CA6FA7FF /* QueryBuilder.swift in Sources */,
+				0E8BCC5C2F7CA4C800ADB35F /* StandardReviewsView.swift in Sources */,
 				1A57700ADE7706673415CEBE /* QueryParser.swift in Sources */,
 				1E89B7C573A4661F9B1980FF /* ScotchDetailView.swift in Sources */,
 				CACD1892A7670BEF3FAD5484 /* ScotchReview.swift in Sources */,
@@ -376,6 +419,7 @@
 				5D1E76111DF892AB1DEABE32 /* SearchView.swift in Sources */,
 				B5F0FC566389EDE6F7C15E81 /* SearchViewModel.swift in Sources */,
 				673B1E56469F0A1781780CF1 /* String+Highlight.swift in Sources */,
+				0E8BCC602F7CCE8000ADB35F /* FeaturedWhiskey.swift in Sources */,
 				D367E04E4F30117881F4D17C /* WhiskeyWednesdayApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -395,7 +439,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				DEVELOPMENT_TEAM = D3T6P3UGNZ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_ITSEncryptionExportComplianceCode = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -415,9 +458,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = D3T6P3UGNZ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scan Whiskey Bottle labels to search";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -438,9 +481,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = D3T6P3UGNZ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scan Whiskey Bottle labels to search";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -492,8 +535,10 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = D3T6P3UGNZ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_TESTABILITY = NO;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -515,6 +560,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 6.0;
@@ -525,7 +571,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				DEVELOPMENT_TEAM = D3T6P3UGNZ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_ITSEncryptionExportComplianceCode = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -576,9 +621,11 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = D3T6P3UGNZ;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -593,6 +640,7 @@
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 6.0;

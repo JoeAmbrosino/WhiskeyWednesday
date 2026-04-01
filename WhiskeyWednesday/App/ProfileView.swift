@@ -3,6 +3,9 @@ import SwiftUI
 struct ProfileView: View {
     @EnvironmentObject var authManager: AuthenticationManager
     @EnvironmentObject var favoritesVM: FavoritesViewModel
+    @EnvironmentObject var featuredVM: FeaturedWhiskeyViewModel
+
+    @State private var showSetFeatured = false
     
     var body: some View {
         ZStack {
@@ -55,6 +58,14 @@ struct ProfileView: View {
                     }
                     .padding(.horizontal)
                     
+                    // Admin section
+                    if authManager.isAdmin {
+                        AdminSectionView(featuredVM: featuredVM, showSetFeatured: $showSetFeatured)
+                            .padding(.horizontal)
+                            .padding(.top, 8)
+                            .task { await featuredVM.loadHistory() }
+                    }
+
                     // Actions
                     VStack(spacing: 12) {
                         Button {
@@ -82,6 +93,10 @@ struct ProfileView: View {
         }
         .navigationTitle("Profile")
         .navigationBarTitleDisplayMode(.large)
+        .sheet(isPresented: $showSetFeatured) {
+            SetFeaturedSheet(featuredVM: featuredVM, isPresented: $showSetFeatured)
+                .environmentObject(authManager)
+        }
     }
     
     private func formatDate(_ date: Date) -> String {
@@ -121,11 +136,150 @@ struct StatBox: View {
     }
 }
 
+// MARK: - Admin Section
+
+private struct AdminSectionView: View {
+    @ObservedObject var featuredVM: FeaturedWhiskeyViewModel
+    @Binding var showSetFeatured: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Image(systemName: "shield.fill")
+                    .foregroundColor(AppTheme.accent)
+                Text("Admin")
+                    .font(.headline)
+                    .foregroundColor(AppTheme.textPrimary)
+                Spacer()
+            }
+
+            Button {
+                showSetFeatured = true
+            } label: {
+                HStack {
+                    Image(systemName: "star.fill")
+                    Text("Set Featured Whiskey")
+                }
+                .font(.subheadline.bold())
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity)
+                .padding(12)
+                .background(AppTheme.accentGradient)
+                .cornerRadius(10)
+            }
+
+            if !featuredVM.history.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Featured History")
+                        .font(.subheadline.bold())
+                        .foregroundColor(AppTheme.textSecondary)
+
+                    ForEach(featuredVM.history) { item in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.scotchName)
+                                    .font(.subheadline)
+                                    .foregroundColor(AppTheme.textPrimary)
+                                Text(item.dateLabel)
+                                    .font(.caption)
+                                    .foregroundColor(AppTheme.textSecondary)
+                            }
+                            Spacer()
+                            if item.isCurrentWeek {
+                                Text("Current")
+                                    .font(.caption.bold())
+                                    .foregroundColor(.white)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(AppTheme.accent)
+                                    .cornerRadius(6)
+                            }
+                        }
+                        .padding(.vertical, 6)
+                        .padding(.horizontal, 12)
+                        .background(AppTheme.background)
+                        .cornerRadius(8)
+                    }
+                }
+            }
+        }
+        .padding(16)
+        .background(AppTheme.cardBackground)
+        .cornerRadius(12)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(AppTheme.accent.opacity(0.3), lineWidth: 1)
+        )
+    }
+}
+
+// MARK: - Set Featured Sheet
+
+private struct SetFeaturedSheet: View {
+    @ObservedObject var featuredVM: FeaturedWhiskeyViewModel
+    @Binding var isPresented: Bool
+    @EnvironmentObject var authManager: AuthenticationManager
+
+    @State private var whiskeyName = ""
+    @State private var notes = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Whiskey Name") {
+                    TextField("e.g. Angel's Envy Rye", text: $whiskeyName)
+                }
+                Section("Notes (optional)") {
+                    TextField("Add context or tasting notes...", text: $notes, axis: .vertical)
+                        .lineLimit(3...6)
+                }
+                if let err = featuredVM.errorMessage {
+                    Section {
+                        Text(err).foregroundColor(.red)
+                    }
+                }
+                if let success = featuredVM.successMessage {
+                    Section {
+                        Text(success).foregroundColor(.green)
+                    }
+                }
+            }
+            .navigationTitle("Set Featured Whiskey")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { isPresented = false }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    if featuredVM.isSaving {
+                        ProgressView()
+                    } else {
+                        Button("Save") {
+                            Task {
+                                await featuredVM.setFeatured(
+                                    name: whiskeyName,
+                                    setBy: authManager.currentUser?.username ?? "admin",
+                                    notes: notes.isEmpty ? nil : notes
+                                )
+                                if featuredVM.errorMessage == nil {
+                                    isPresented = false
+                                }
+                            }
+                        }
+                        .disabled(whiskeyName.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                }
+            }
+        }
+    }
+}
+
 #Preview {
     NavigationStack {
         ProfileView()
             .environmentObject(AuthenticationManager())
             .environmentObject(FavoritesViewModel())
-        .modelContainer(for: [User.self])
+            .environmentObject(FeaturedWhiskeyViewModel())
+            .modelContainer(for: [User.self])
     }
 }

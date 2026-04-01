@@ -27,10 +27,14 @@ struct ESSearchResponse: Codable {
         let currency: String?
         let category: String?
         let Price: AnyCodableValue?
+        let reviewPoint: Int?
+        let standardId: String?
 
         enum CodingKeys: String, CodingKey {
             case name, description, price, currency, category
             case Price
+            case reviewPoint = "review_point"
+            case standardId = "standard_id"
         }
     }
 
@@ -54,6 +58,23 @@ struct ESFavoritesResponse: Codable {
     struct ESFavoritesHit: Codable {
         let _id: String
         let _source: FavoriteScotch
+    }
+}
+
+struct ESStandardGetResponse: Decodable {
+    let _source: WhiskeyStandard
+}
+
+struct ESStandardsResponse: Decodable {
+    let hits: Hits
+
+    struct Hits: Decodable {
+        let hits: [Hit]
+    }
+
+    struct Hit: Decodable {
+        let _id: String
+        let _source: WhiskeyStandard
     }
 }
 

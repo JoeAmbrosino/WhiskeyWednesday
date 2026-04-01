@@ -54,6 +54,18 @@ final class AuthenticationManager: ObservableObject {
         }
     }
     
+    /// Returns true for designated admin accounts.
+    /// Update this list to control who has admin access.
+    var isAdmin: Bool {
+        let adminUsernames: Set<String> = ["joeambrosino", "joe"]
+        let adminEmailDomains: Set<String> = ["ambrosino"]
+        guard let user = currentUser else { return false }
+        let lowerUser = user.username.lowercased()
+        let lowerEmail = user.email.lowercased()
+        return adminUsernames.contains(lowerUser)
+            || adminEmailDomains.contains(where: { lowerEmail.contains($0) })
+    }
+
     var savedUserID: UUID? {
         guard let userIDString = UserDefaults.standard.string(forKey: userDefaultsKey) else {
             return nil
