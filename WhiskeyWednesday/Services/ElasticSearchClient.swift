@@ -83,6 +83,25 @@ final class ElasticSearchClient: Sendable {
         return try await put(path: "/whiskey_users/_doc/\(id.uuidString)", body: body)
     }
 
+    func fetchAllUsers() async throws -> [UserInfo] {
+        let body: [String: Any] = [
+            "size": 100,
+            "sort": [["last_login": ["order": "desc"]]]
+        ]
+        let data = try await post(path: "/whiskey_users/_search", body: body)
+        let response = try iso8601Decoder.decode(ESUserResponse.self, from: data)
+        return response.hits.hits.map { hit in
+            let src = hit._source
+            return UserInfo(
+                id: src.uuid,
+                username: src.username,
+                email: src.email,
+                createdAt: src.createdAt,
+                lastLogin: src.lastLogin
+            )
+        }
+    }
+
     // MARK: - Favorites
 
     @discardableResult
@@ -221,6 +240,17 @@ final class ElasticSearchClient: Sendable {
         ]
         if let notes, !notes.isEmpty { body["notes"] = notes }
         return try await post(path: "/\(featuredIndex)/_doc", body: body)
+    }
+
+    @discardableResult
+    func updateFeaturedWhiskey(id: String, name: String, setBy: String, notes: String?, featuredDate: Date) async throws -> Data {
+        var body: [String: Any] = [
+            "scotch_name": name,
+            "featured_date": ISO8601DateFormatter().string(from: featuredDate),
+            "set_by": setBy
+        ]
+        if let notes, !notes.isEmpty { body["notes"] = notes }
+        return try await put(path: "/\(featuredIndex)/_doc/\(id)", body: body)
     }
 
     // MARK: - Private HTTP Methods

@@ -1,4 +1,5 @@
 import SwiftUI
+import AVFoundation
 
 struct SearchView: View {
     @StateObject private var viewModel = SearchViewModel()
@@ -9,6 +10,7 @@ struct SearchView: View {
     // Local buffer — typing only updates @State (fast), not @Published (triggers full re-render)
     @State private var draftQuery = ""
     @State private var showScanner = false
+    @State private var shouldPreloadCamera = false
 
     // O(1) lookup pre-computed once per favorites change, not per card per render
     private var favoriteIds: Set<String> {
@@ -188,10 +190,9 @@ struct SearchView: View {
                                 draftQuery = name
                                 submitSearch()
                             }
-                        } else if featuredVM.isLoading {
-                            ProgressView()
-                                .tint(AppTheme.accent)
-                                .padding(.top, 8)
+                        } else {
+                            // Show placeholder immediately - don't block UI with spinner
+                            FeaturedWhiskeyPlaceholder()
                         }
                     } else {
                         SearchResultsList(
@@ -221,7 +222,27 @@ struct SearchView: View {
             .scrollDismissesKeyboard(.immediately)
         }
         .task { await viewModel.loadReviewCount() }
-        .task { await featuredVM.loadCurrent() }
+        .task(priority: .low) {
+            // Load featured whiskey with low priority - don't block the main UI
+            await featuredVM.loadCurrent()
+        }
+        .task {
+            // Pre-load camera after a brief delay to avoid slowing down initial view load
+            try? await Task.sleep(for: .milliseconds(500))
+            // Only preload if camera permission is already granted
+            if AVCaptureDevice.authorizationStatus(for: .video) == .authorized {
+                shouldPreloadCamera = true
+            }
+        }
+        .background(
+            Group {
+                if shouldPreloadCamera && !showScanner {
+                    CameraPreloader()
+                        .frame(width: 0, height: 0)
+                        .opacity(0)
+                }
+            }
+        )
         .fullScreenCover(isPresented: $showScanner) {
             BottleScannerView { query in
                 draftQuery = query

@@ -6,6 +6,9 @@ struct ProfileView: View {
     @EnvironmentObject var featuredVM: FeaturedWhiskeyViewModel
 
     @State private var showSetFeatured = false
+    @State private var editingFeatured: FeaturedWhiskey?
+    @State private var allUsers: [UserInfo] = []
+    @State private var isLoadingUsers = false
     
     var body: some View {
         ZStack {
@@ -60,10 +63,23 @@ struct ProfileView: View {
                     
                     // Admin section
                     if authManager.isAdmin {
-                        AdminSectionView(featuredVM: featuredVM, showSetFeatured: $showSetFeatured)
+                        VStack(spacing: 16) {
+                            AdminFeaturedWhiskeySection(
+                                featuredVM: featuredVM,
+                                showSetFeatured: $showSetFeatured,
+                                editingFeatured: $editingFeatured
+                            )
                             .padding(.horizontal)
-                            .padding(.top, 8)
-                            .task { await featuredVM.loadHistory() }
+
+                            AdminUsersSection(
+                                allUsers: $allUsers,
+                                isLoadingUsers: $isLoadingUsers
+                            )
+                            .padding(.horizontal)
+                        }
+                        .padding(.top, 8)
+                        .task { await featuredVM.loadHistory() }
+                        .task { await loadUsers() }
                     }
 
                     // Actions
@@ -94,8 +110,15 @@ struct ProfileView: View {
         .navigationTitle("Profile")
         .navigationBarTitleDisplayMode(.large)
         .sheet(isPresented: $showSetFeatured) {
-            SetFeaturedSheet(featuredVM: featuredVM, isPresented: $showSetFeatured)
-                .environmentObject(authManager)
+            SetFeaturedSheet(
+                featuredVM: featuredVM,
+                isPresented: $showSetFeatured,
+                existingFeatured: editingFeatured
+            )
+            .environmentObject(authManager)
+            .onDisappear {
+                editingFeatured = nil
+            }
         }
     }
     
@@ -103,6 +126,16 @@ struct ProfileView: View {
         let formatter = DateFormatter()
         formatter.dateFormat = "MMM yyyy"
         return formatter.string(from: date)
+    }
+
+    private func loadUsers() async {
+        isLoadingUsers = true
+        do {
+            allUsers = try await ElasticSearchClient.shared.fetchAllUsers()
+        } catch {
+            print("Failed to load users: \(error)")
+        }
+        isLoadingUsers = false
     }
 }
 
@@ -136,7 +169,211 @@ struct StatBox: View {
     }
 }
 
-// MARK: - Admin Section
+// MARK: - Admin Featured Whiskey Section
+
+private struct AdminFeaturedWhiskeySection: View {
+    @ObservedObject var featuredVM: FeaturedWhiskeyViewModel
+    @Binding var showSetFeatured: Bool
+    @Binding var editingFeatured: FeaturedWhiskey?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Image(systemName: "star.fill")
+                    .foregroundColor(AppTheme.accent)
+                Text("Featured Whiskey")
+                    .font(.headline)
+                    .foregroundColor(AppTheme.textPrimary)
+                Spacer()
+            }
+
+            Button {
+                editingFeatured = nil
+                showSetFeatured = true
+            } label: {
+                HStack {
+                    Image(systemName: "plus.circle.fill")
+                    Text("Create New Featured")
+                }
+                .font(.subheadline.bold())
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity)
+                .padding(12)
+                .background(AppTheme.accentGradient)
+                .cornerRadius(10)
+            }
+
+            if !featuredVM.history.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Featured History (Tap to Edit)")
+                        .font(.subheadline.bold())
+                        .foregroundColor(AppTheme.textSecondary)
+
+                    ForEach(featuredVM.history) { item in
+                        Button {
+                            editingFeatured = item
+                            showSetFeatured = true
+                        } label: {
+                            HStack(alignment: .top, spacing: 12) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(item.scotchName)
+                                        .font(.subheadline.bold())
+                                        .foregroundColor(AppTheme.textPrimary)
+                                    
+                                    if let notes = item.notes {
+                                        Text(notes)
+                                            .font(.caption)
+                                            .foregroundColor(AppTheme.textSecondary)
+                                            .lineLimit(2)
+                                    }
+                                    
+                                    HStack(spacing: 8) {
+                                        Text(item.dateLabel)
+                                            .font(.caption2)
+                                            .foregroundColor(AppTheme.textSecondary)
+                                        Text("•")
+                                            .foregroundColor(AppTheme.textSecondary)
+                                        Text("by \(item.setBy)")
+                                            .font(.caption2)
+                                            .foregroundColor(AppTheme.textSecondary)
+                                    }
+                                }
+                                
+                                Spacer()
+                                
+                                VStack(spacing: 4) {
+                                    if item.isCurrentWeek {
+                                        Text("Current")
+                                            .font(.caption.bold())
+                                            .foregroundColor(.white)
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 3)
+                                            .background(AppTheme.accent)
+                                            .cornerRadius(6)
+                                    }
+                                    
+                                    Image(systemName: "pencil.circle.fill")
+                                        .foregroundColor(AppTheme.accent)
+                                        .font(.title3)
+                                }
+                            }
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 12)
+                            .background(AppTheme.background)
+                            .cornerRadius(8)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+        .padding(16)
+        .background(AppTheme.cardBackground)
+        .cornerRadius(12)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(AppTheme.accent.opacity(0.3), lineWidth: 1)
+        )
+    }
+}
+
+// MARK: - Admin Users Section
+
+private struct AdminUsersSection: View {
+    @Binding var allUsers: [UserInfo]
+    @Binding var isLoadingUsers: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Image(systemName: "person.3.fill")
+                    .foregroundColor(AppTheme.accent)
+                Text("All Users")
+                    .font(.headline)
+                    .foregroundColor(AppTheme.textPrimary)
+                Spacer()
+                Text("\(allUsers.count) total")
+                    .font(.caption)
+                    .foregroundColor(AppTheme.textSecondary)
+            }
+
+            if isLoadingUsers {
+                HStack {
+                    Spacer()
+                    ProgressView()
+                        .tint(AppTheme.accent)
+                    Spacer()
+                }
+                .padding()
+            } else if allUsers.isEmpty {
+                Text("No users found")
+                    .font(.subheadline)
+                    .foregroundColor(AppTheme.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding()
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(allUsers) { user in
+                        HStack(alignment: .center, spacing: 12) {
+                            // Avatar
+                            ZStack {
+                                Circle()
+                                    .fill(AppTheme.accentGradient)
+                                    .frame(width: 40, height: 40)
+                                
+                                Text(user.username.prefix(1).uppercased())
+                                    .font(.system(size: 16, weight: .bold))
+                                    .foregroundColor(.white)
+                            }
+                            
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(user.username)
+                                    .font(.subheadline.bold())
+                                    .foregroundColor(AppTheme.textPrimary)
+                                
+                                Text(user.email)
+                                    .font(.caption)
+                                    .foregroundColor(AppTheme.textSecondary)
+                                
+                                HStack(spacing: 4) {
+                                    Image(systemName: "clock")
+                                        .font(.caption2)
+                                    Text("Last login: \(user.lastLoginFormatted)")
+                                        .font(.caption2)
+                                }
+                                .foregroundColor(AppTheme.textSecondary.opacity(0.7))
+                            }
+                            
+                            Spacer()
+                            
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text("Member since")
+                                    .font(.caption2)
+                                    .foregroundColor(AppTheme.textSecondary)
+                                Text(user.createdAtFormatted)
+                                    .font(.caption)
+                                    .foregroundColor(AppTheme.textPrimary)
+                            }
+                        }
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 12)
+                        .background(AppTheme.background)
+                        .cornerRadius(8)
+                    }
+                }
+            }
+        }
+        .padding(16)
+        .background(AppTheme.cardBackground)
+        .cornerRadius(12)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(AppTheme.accent.opacity(0.3), lineWidth: 1)
+        )
+    }
+}
+
+// MARK: - Admin Section (Old - Remove)
 
 private struct AdminSectionView: View {
     @ObservedObject var featuredVM: FeaturedWhiskeyViewModel
@@ -220,8 +457,12 @@ private struct SetFeaturedSheet: View {
     @Binding var isPresented: Bool
     @EnvironmentObject var authManager: AuthenticationManager
 
+    let existingFeatured: FeaturedWhiskey?
+
     @State private var whiskeyName = ""
     @State private var notes = ""
+
+    var isEditing: Bool { existingFeatured != nil }
 
     var body: some View {
         NavigationStack {
@@ -233,6 +474,24 @@ private struct SetFeaturedSheet: View {
                     TextField("Add context or tasting notes...", text: $notes, axis: .vertical)
                         .lineLimit(3...6)
                 }
+                
+                if isEditing {
+                    Section("Details") {
+                        HStack {
+                            Text("Originally set by")
+                            Spacer()
+                            Text(existingFeatured?.setBy ?? "")
+                                .foregroundColor(AppTheme.textSecondary)
+                        }
+                        HStack {
+                            Text("Featured date")
+                            Spacer()
+                            Text(existingFeatured?.dateLabel ?? "")
+                                .foregroundColor(AppTheme.textSecondary)
+                        }
+                    }
+                }
+                
                 if let err = featuredVM.errorMessage {
                     Section {
                         Text(err).foregroundColor(.red)
@@ -244,7 +503,7 @@ private struct SetFeaturedSheet: View {
                     }
                 }
             }
-            .navigationTitle("Set Featured Whiskey")
+            .navigationTitle(isEditing ? "Edit Featured Whiskey" : "Create Featured Whiskey")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -254,13 +513,25 @@ private struct SetFeaturedSheet: View {
                     if featuredVM.isSaving {
                         ProgressView()
                     } else {
-                        Button("Save") {
+                        Button(isEditing ? "Update" : "Create") {
                             Task {
-                                await featuredVM.setFeatured(
-                                    name: whiskeyName,
-                                    setBy: authManager.currentUser?.username ?? "admin",
-                                    notes: notes.isEmpty ? nil : notes
-                                )
+                                if let existing = existingFeatured {
+                                    // Update existing
+                                    await featuredVM.updateFeatured(
+                                        id: existing.id,
+                                        name: whiskeyName,
+                                        setBy: authManager.currentUser?.username ?? "admin",
+                                        notes: notes.isEmpty ? nil : notes,
+                                        featuredDate: existing.featuredDate
+                                    )
+                                } else {
+                                    // Create new
+                                    await featuredVM.setFeatured(
+                                        name: whiskeyName,
+                                        setBy: authManager.currentUser?.username ?? "admin",
+                                        notes: notes.isEmpty ? nil : notes
+                                    )
+                                }
                                 if featuredVM.errorMessage == nil {
                                     isPresented = false
                                 }
@@ -268,6 +539,12 @@ private struct SetFeaturedSheet: View {
                         }
                         .disabled(whiskeyName.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
+                }
+            }
+            .onAppear {
+                if let existing = existingFeatured {
+                    whiskeyName = existing.scotchName
+                    notes = existing.notes ?? ""
                 }
             }
         }

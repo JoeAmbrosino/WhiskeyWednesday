@@ -3,6 +3,30 @@ import UIKit
 @preconcurrency import Vision
 import AVFoundation
 
+// MARK: - Camera Preloader (for warming up the camera system)
+
+/// A hidden view that initializes the camera system without displaying it.
+/// Use this in a parent view to pre-warm the camera before showing the full scanner.
+struct CameraPreloader: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIImagePickerController {
+        let picker = UIImagePickerController()
+        picker.sourceType = .camera
+        picker.allowsEditing = false
+        picker.delegate = context.coordinator
+        // Don't show it - just create it to warm up the system
+        picker.view.isHidden = true
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+        // No-op delegate - we're just warming up the camera
+    }
+}
+
 // MARK: - UIImagePickerController wrapper
 
 struct ImagePickerView: UIViewControllerRepresentable {
@@ -164,7 +188,11 @@ struct BottleScannerView: View {
             showPicker = true
         case .notDetermined:
             let granted = await AVCaptureDevice.requestAccess(for: .video)
-            if granted { showPicker = true } else { permissionDenied = true }
+            if granted {
+                showPicker = true
+            } else {
+                permissionDenied = true
+            }
         case .denied, .restricted:
             permissionDenied = true
         @unknown default:

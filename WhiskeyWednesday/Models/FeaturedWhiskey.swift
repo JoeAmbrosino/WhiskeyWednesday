@@ -49,3 +49,56 @@ struct ESFeaturedResponse: Decodable {
         let _source: ESFeaturedSource
     }
 }
+// MARK: - User Info (for admin panel)
+
+struct UserInfo: Identifiable {
+    let id: String
+    let username: String
+    let email: String
+    let createdAt: Date
+    let lastLogin: Date
+
+    var lastLoginFormatted: String {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .abbreviated
+        return formatter.localizedString(for: lastLogin, relativeTo: Date())
+    }
+
+    var createdAtFormatted: String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter.string(from: createdAt)
+    }
+}
+
+// MARK: - ES User response structs
+
+struct ESUserSource: Decodable {
+    let uuid: String
+    let username: String
+    let email: String
+    let createdAt: Date
+    let lastLogin: Date
+
+    enum CodingKeys: String, CodingKey {
+        case uuid
+        case username
+        case email
+        case createdAt = "created_at"
+        case lastLogin = "last_login"
+    }
+}
+
+struct ESUserResponse: Decodable {
+    let hits: Hits
+
+    struct Hits: Decodable {
+        let hits: [Hit]
+    }
+
+    struct Hit: Decodable {
+        let _source: ESUserSource
+    }
+}
+

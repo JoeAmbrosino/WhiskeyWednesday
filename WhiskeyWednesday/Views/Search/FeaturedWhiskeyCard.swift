@@ -25,42 +25,26 @@ struct FeaturedWhiskeyCard: View {
             .background(AppTheme.accentGradient)
 
             // Body
-            HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Button {
-                        onSearch(featured.scotchName)
-                    } label: {
-                        Text(featured.scotchName)
-                            .font(.headline.bold())
-                            .foregroundColor(AppTheme.accent)
-                            .multilineTextAlignment(.leading)
-                            .underline()
-                    }
-                    .buttonStyle(.plain)
-
-                    if let notes = featured.notes, !notes.isEmpty {
-                        Text(notes)
-                            .font(.caption)
-                            .foregroundColor(AppTheme.textSecondary)
-                            .lineLimit(2)
-                    }
-                }
-
-                Spacer()
-
+            VStack(alignment: .leading, spacing: 8) {
                 Button {
                     onSearch(featured.scotchName)
                 } label: {
-                    VStack(spacing: 4) {
-                        Image(systemName: "wineglass.fill")
-                            .font(.title2)
-                            .foregroundStyle(AppTheme.accentGradient)
-                        Text("Search")
-                            .font(.caption2.bold())
-                            .foregroundColor(AppTheme.accent)
-                    }
+                    Text(featured.scotchName)
+                        .font(.headline.bold())
+                        .foregroundColor(AppTheme.accent)
+                        .multilineTextAlignment(.leading)
+                        .underline()
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .buttonStyle(.plain)
+
+                if let notes = featured.notes, !notes.isEmpty {
+                    Text(notes)
+                        .font(.caption)
+                        .foregroundColor(AppTheme.textSecondary)
+                        .lineLimit(3)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
             .padding(14)
         }
@@ -72,3 +56,58 @@ struct FeaturedWhiskeyCard: View {
         )
     }
 }
+// MARK: - Placeholder for loading state
+
+struct FeaturedWhiskeyPlaceholder: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // Header band
+            HStack(spacing: 6) {
+                Image(systemName: "star.fill")
+                    .font(.caption2)
+                    .foregroundColor(.black.opacity(0.7))
+                Text("Featured Whiskey")
+                    .font(.caption.bold())
+                    .foregroundColor(.black.opacity(0.7))
+                Spacer()
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(AppTheme.accentGradient)
+
+            // Body with shimmer effect
+            VStack(alignment: .leading, spacing: 6) {
+                // Placeholder for title
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(AppTheme.textSecondary.opacity(0.2))
+                    .frame(height: 18)
+                    .frame(maxWidth: 200)
+                
+                // Placeholder for notes (3 lines)
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(AppTheme.textSecondary.opacity(0.15))
+                    .frame(height: 12)
+                    .frame(maxWidth: .infinity)
+                
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(AppTheme.textSecondary.opacity(0.15))
+                    .frame(height: 12)
+                    .frame(maxWidth: .infinity)
+                
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(AppTheme.textSecondary.opacity(0.15))
+                    .frame(height: 12)
+                    .frame(maxWidth: 180)
+            }
+            .padding(14)
+        }
+        .background(AppTheme.cardBackground)
+        .cornerRadius(14)
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(AppTheme.accent.opacity(0.3), lineWidth: 1.5)
+        )
+        .opacity(0.6)
+    }
+}
+
