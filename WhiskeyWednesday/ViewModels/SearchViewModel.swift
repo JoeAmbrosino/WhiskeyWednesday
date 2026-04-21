@@ -42,17 +42,16 @@ final class SearchViewModel: ObservableObject {
 
         let parsed = QueryParser.parse(query)
         parsedTerms = parsed.parsedTerms
-        let esQuery = QueryBuilder.build(from: parsed)
         let fromOffset = currentPage * pageSize
-        let body = QueryBuilder.buildRequestBody(
-            query: esQuery,
-            size: pageSize,
-            from: fromOffset,
-            hasPriceFilters: parsed.hasPriceFilters
-        )
 
         do {
-            let response = try await client.search(body: body)
+            // Use the new web API search endpoint with semantic mode by default
+            let response = try await client.search(
+                query: query,
+                size: pageSize,
+                from: fromOffset,
+                mode: "semantic"
+            )
 
             var reviews = response.hits.hits.map { hit -> ScotchReview in
                 let src = hit._source
@@ -73,7 +72,7 @@ final class SearchViewModel: ObservableObject {
                 )
             }
 
-            // Apply price filters client-side (price is keyword field in ES)
+            // Apply price filters client-side (if needed)
             if parsed.hasPriceFilters {
                 reviews = reviews.filter { review in
                     guard let num = review.priceNumeric else { return false }

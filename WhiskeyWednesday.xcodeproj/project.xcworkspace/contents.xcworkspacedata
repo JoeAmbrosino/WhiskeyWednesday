@@ -4,4 +4,25 @@
    <FileRef
       location = "self:">
    </FileRef>
+   <FileRef
+      location = "group:BartenderModels.swift">
+   </FileRef>
+   <FileRef
+      location = "group:BartenderViewModel.swift">
+   </FileRef>
+   <FileRef
+      location = "group:BartenderView.swift">
+   </FileRef>
+   <FileRef
+      location = "group:AboutView.swift">
+   </FileRef>
+   <FileRef
+      location = "group:BUILD_FIX_GUIDE.md">
+   </FileRef>
+   <FileRef
+      location = "group:BartenderTypeTest.swift">
+   </FileRef>
+   <FileRef
+      location = "group:IMMEDIATE_FIX.md">
+   </FileRef>
 </Workspace>

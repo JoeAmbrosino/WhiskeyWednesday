@@ -1,6 +1,6 @@
 import Foundation
 
-struct WhiskeyStandard: Identifiable, Decodable {
+struct WhiskeyStandard: Identifiable, Codable {
     let standardId: String
     let source: String
     let categoryName: String
@@ -16,7 +16,7 @@ struct WhiskeyStandard: Identifiable, Decodable {
 
     var id: String { standardId }
 
-    struct AgingRequirements: Decodable {
+    struct AgingRequirements: Codable {
         let minimumYears: Double?
         let minimumYearsForStraight: Double?
         let maximumCaskVolumeLitres: Int?
@@ -34,7 +34,7 @@ struct WhiskeyStandard: Identifiable, Decodable {
         }
     }
 
-    struct DistillationRequirements: Decodable {
+    struct DistillationRequirements: Codable {
         let stillType: String?
         let maximumAbv: Double?
         let maximumProof: Double?
@@ -48,7 +48,7 @@ struct WhiskeyStandard: Identifiable, Decodable {
         }
     }
 
-    struct GrainRequirements: Decodable {
+    struct GrainRequirements: Codable {
         let primaryGrain: String?
         let minimumPrimaryGrainPct: Double?
         let notes: String?
@@ -60,7 +60,7 @@ struct WhiskeyStandard: Identifiable, Decodable {
         }
     }
 
-    struct GeographicRestrictions: Decodable {
+    struct GeographicRestrictions: Codable {
         let country: String?
         let region: String?
         let singleDistillery: Bool?

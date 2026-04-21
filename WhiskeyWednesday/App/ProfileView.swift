@@ -84,6 +84,26 @@ struct ProfileView: View {
 
                     // Actions
                     VStack(spacing: 12) {
+                        NavigationLink {
+                            AboutView()
+                        } label: {
+                            HStack {
+                                Image(systemName: "info.circle")
+                                Text("About Whiskey Wednesday")
+                            }
+                            .font(.headline)
+                            .foregroundColor(AppTheme.textPrimary)
+                            .frame(maxWidth: .infinity)
+                            .padding(16)
+                            .background(AppTheme.cardBackground)
+                            .cornerRadius(10)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10)
+                                    .stroke(AppTheme.border, lineWidth: 1)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        
                         Button {
                             authManager.signOut()
                         } label: {
