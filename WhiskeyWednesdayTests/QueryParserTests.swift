@@ -99,7 +99,8 @@ final class QueryParserTests: XCTestCase {
         let parsed = QueryParser.parse("bourbon")
         XCTAssertEqual(parsed.categoryFilter, .bourbon)
         XCTAssertTrue(parsed.parsedTerms.contains("Category: Bourbon"))
-        XCTAssertEqual(parsed.mustClauses.count, 1)
+        // Category is applied as a client-side filter, not an ES must clause
+        XCTAssertTrue(parsed.mustClauses.isEmpty)
     }
 
     func testCategoryScotch() {

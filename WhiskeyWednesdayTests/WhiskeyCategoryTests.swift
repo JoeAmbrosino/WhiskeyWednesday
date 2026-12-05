@@ -52,8 +52,8 @@ final class WhiskeyCategoryTests: XCTestCase {
         XCTAssertEqual(result, .tennessee)
     }
 
-    func testUnknownDefaultsToScotch() {
-        XCTAssertEqual(WhiskeyCategory.classify(name: "Mystery Whisky"), .scotch)
+    func testUnknownDefaultsToOther() {
+        XCTAssertEqual(WhiskeyCategory.classify(name: "Mystery Whisky"), .other)
     }
 
     func testAllCasesHaveDisplayName() {
