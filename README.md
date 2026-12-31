@@ -1,6 +1,6 @@
 # Whiskey Wednesday
 
-A native iOS app for searching and browsing scotch whiskey reviews, powered by whiskeyweds.com. Current version: **v2.0**.
+A native iOS app for searching and browsing scotch whiskey reviews, powered by whiskeyweds.com. Current version: **v2.1.0**.
 
 ## Features
 
