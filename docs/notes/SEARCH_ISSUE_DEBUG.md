@@ -2,6 +2,9 @@
 
 ## Status: ✅ Fixed (April 2026)
 
+> **Replaced in December 2026:** the website now provides everything the app needs, and the app
+> uses it through `WhiskeyAPIClient.swift`. Do not go back to the direct connection described here.
+
 ## Root Cause
 
 The last commit rewrote `ElasticSearchClient.swift` to use a web API at

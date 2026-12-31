@@ -1,5 +1,9 @@
 # Whiskey Wednesday -- Project Overview
 
+> **Out of date:** these are the original v1 design notes. Since December 2026 the app gets
+> all its data from whiskeyweds.com and no longer connects to Elasticsearch, so `ElasticSearchClient`,
+> `QueryParser` and `QueryBuilder` are gone. See `README.md` for the current design.
+
 ## What Is It?
 
 Whiskey Wednesday is a native iPhone app that lets you search and browse scotch whiskey reviews stored in an Elasticsearch cluster. It's the mobile companion to the Whiskey World web page built with FastAPI, bringing the same search capabilities to your pocket.

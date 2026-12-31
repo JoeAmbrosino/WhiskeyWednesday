@@ -40,7 +40,7 @@ struct FavoritesView: View {
                                 }
 
                                 if let categoryStr = fav.category,
-                                   let category = WhiskeyCategory(rawValue: categoryStr) {
+                                   let category = WhiskeyCategory(label: categoryStr) {
                                     HStack(spacing: 4) {
                                         Image(systemName: category.icon)
                                             .font(.caption2)

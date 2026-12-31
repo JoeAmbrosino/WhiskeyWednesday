@@ -11,7 +11,7 @@ final class BrowseViewModel: ObservableObject {
     @Published var isLoadingDetail: Bool = false
     @Published var relatedStandard: WhiskeyStandard?
 
-    private let client = ElasticSearchClient.shared
+    private let client = WhiskeyAPIClient.shared
     private var nameCategories: [String: WhiskeyCategory] = [:]
 
     var filteredNames: [String] {
@@ -37,7 +37,7 @@ final class BrowseViewModel: ObservableObject {
             names = entries.map { $0.name }
             nameCategories = [:]
             for entry in entries {
-                let cat = entry.category.flatMap { WhiskeyCategory(rawValue: $0) }
+                let cat = entry.category.flatMap { WhiskeyCategory(label: $0) }
                     ?? WhiskeyCategory.classify(name: entry.name)
                 nameCategories[entry.name] = cat
             }
@@ -53,23 +53,7 @@ final class BrowseViewModel: ObservableObject {
         isLoadingDetail = true
         relatedStandard = nil
         do {
-            let response = try await client.details(name: name)
-            let reviews = response.hits.hits.map { hit -> ScotchReview in
-                let src = hit._source
-                let priceRaw = src.price?.stringValue ?? src.Price?.stringValue
-                let category = src.category.flatMap { WhiskeyCategory(rawValue: $0) }
-                    ?? WhiskeyCategory.classify(name: src.name ?? name, description: src.description ?? "")
-                return ScotchReview(
-                    id: hit._id,
-                    name: src.name ?? name,
-                    description: src.description ?? "No description",
-                    price: priceRaw,
-                    currency: src.currency,
-                    score: nil,
-                    category: category,
-                    standardId: src.standardId
-                )
-            }
+            let reviews = try await client.details(name: name)
             selectedDetail = reviews
             if let standardId = reviews.first?.standardId {
                 relatedStandard = try? await client.fetchStandard(id: standardId)

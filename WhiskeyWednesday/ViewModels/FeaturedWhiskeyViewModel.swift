@@ -9,7 +9,7 @@ final class FeaturedWhiskeyViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var successMessage: String?
 
-    private let client = ElasticSearchClient.shared
+    private let client = WhiskeyAPIClient.shared
 
     func loadCurrent() async {
         guard current == nil else { return }    // only fetch once per session
@@ -34,7 +34,7 @@ final class FeaturedWhiskeyViewModel: ObservableObject {
         errorMessage = nil
         successMessage = nil
         do {
-            try await client.setFeaturedWhiskey(name: trimmed, setBy: setBy, notes: notes)
+            try await client.saveFeaturedWhiskey(name: trimmed, setBy: setBy, notes: notes)
             // Reload so the card updates immediately
             current = try await client.fetchCurrentFeatured()
             history = (try? await client.fetchFeaturedHistory()) ?? []
@@ -45,14 +45,14 @@ final class FeaturedWhiskeyViewModel: ObservableObject {
         isSaving = false
     }
 
-    func updateFeatured(id: String, name: String, setBy: String, notes: String?, featuredDate: Date) async {
+    func updateFeatured(id: String, name: String, setBy: String, notes: String?) async {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return }
         isSaving = true
         errorMessage = nil
         successMessage = nil
         do {
-            try await client.updateFeaturedWhiskey(id: id, name: trimmed, setBy: setBy, notes: notes, featuredDate: featuredDate)
+            try await client.saveFeaturedWhiskey(id: id, name: trimmed, setBy: setBy, notes: notes)
             // Reload so the card updates immediately
             current = try await client.fetchCurrentFeatured()
             history = (try? await client.fetchFeaturedHistory()) ?? []

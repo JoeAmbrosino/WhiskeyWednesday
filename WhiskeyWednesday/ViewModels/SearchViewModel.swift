@@ -18,7 +18,7 @@ final class SearchViewModel: ObservableObject {
         "bourbon", "japanese", "irish"
     ]
 
-    private let client = ElasticSearchClient.shared
+    private let client = WhiskeyAPIClient.shared
 
     func loadReviewCount() async {
         guard reviewCount == 0 else { return }   // only fetch once
@@ -40,59 +40,15 @@ final class SearchViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
 
-        let parsed = QueryParser.parse(query)
-        parsedTerms = parsed.parsedTerms
-        let fromOffset = currentPage * pageSize
-
         do {
-            // Use the new web API search endpoint with semantic mode by default
-            let response = try await client.search(
+            let found = try await client.search(
                 query: query,
                 size: pageSize,
-                from: fromOffset,
-                mode: "semantic"
+                from: currentPage * pageSize
             )
-
-            var reviews = response.hits.hits.map { hit -> ScotchReview in
-                let src = hit._source
-                let priceRaw = src.price?.stringValue ?? src.Price?.stringValue
-                let category = src.category.flatMap { WhiskeyCategory(rawValue: $0) }
-                    ?? WhiskeyCategory.classify(name: src.name ?? "", description: src.description ?? "")
-                return ScotchReview(
-                    id: hit._id,
-                    name: src.name ?? "Unknown",
-                    description: src.description ?? "No description",
-                    price: priceRaw,
-                    currency: src.currency,
-                    score: hit._score,
-                    category: category,
-                    standardId: src.standardId,
-                    nameHighlight: hit.highlight?.name?.first,
-                    descriptionHighlight: hit.highlight?.description?.first
-                )
-            }
-
-            // Apply price filters client-side (if needed)
-            if parsed.hasPriceFilters {
-                reviews = reviews.filter { review in
-                    guard let num = review.priceNumeric else { return false }
-                    for filter in parsed.priceFilters {
-                        switch filter.type {
-                        case .max: if num > filter.value { return false }
-                        case .min: if num < filter.value { return false }
-                        }
-                    }
-                    return true
-                }
-                totalResults = reviews.count
-                let start = fromOffset
-                let end = min(start + pageSize, reviews.count)
-                reviews = start < reviews.count ? Array(reviews[start..<end]) : []
-            } else {
-                totalResults = response.hits.total.value
-            }
-
-            results = reviews
+            results = found.reviews
+            totalResults = found.total
+            parsedTerms = found.parsedTerms
         } catch {
             errorMessage = error.localizedDescription
             results = []

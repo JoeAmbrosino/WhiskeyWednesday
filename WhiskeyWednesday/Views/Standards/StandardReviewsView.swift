@@ -10,7 +10,7 @@ private final class StandardReviewsViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
         do {
-            reviews = try await ElasticSearchClient.shared.fetchReviewsByStandard(standardId: standardId)
+            reviews = try await WhiskeyAPIClient.shared.fetchReviewsByStandard(standardId: standardId)
         } catch {
             errorMessage = error.localizedDescription
         }

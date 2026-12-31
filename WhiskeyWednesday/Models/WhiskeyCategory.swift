@@ -49,6 +49,18 @@ enum WhiskeyCategory: String, CaseIterable, Codable, Hashable {
         }
     }
 
+    /// Reads the website's category, such as "bourbon" or "Single Malt Scotch".
+    init?(label: String) {
+        let label = label.lowercased()
+        if let exact = WhiskeyCategory(rawValue: label) {
+            self = exact
+        } else if label.contains("scotch") || label == "single grain whisky" {
+            self = .scotch
+        } else {
+            return nil
+        }
+    }
+
     static func classify(name: String, description: String = "") -> WhiskeyCategory {
         let text = "\(name) \(description)".lowercased()
 

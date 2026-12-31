@@ -75,4 +75,12 @@ final class WhiskeyCategoryTests: XCTestCase {
             XCTAssertEqual(category, decoded)
         }
     }
+
+    func testReadsTheWebsitesCategories() {
+        XCTAssertEqual(WhiskeyCategory(label: "Single Malt Scotch"), .scotch)
+        XCTAssertEqual(WhiskeyCategory(label: "Blended Malt Scotch Whisky"), .scotch)
+        XCTAssertEqual(WhiskeyCategory(label: "Single Grain Whisky"), .scotch)
+        XCTAssertEqual(WhiskeyCategory(label: "bourbon"), .bourbon)
+        XCTAssertNil(WhiskeyCategory(label: "something new"))
+    }
 }

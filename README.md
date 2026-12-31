@@ -1,6 +1,6 @@
 # Whiskey Wednesday
 
-A native iOS app for searching and browsing scotch whiskey reviews, powered by Elasticsearch. Current version: **v2.0**.
+A native iOS app for searching and browsing scotch whiskey reviews, powered by whiskeyweds.com. Current version: **v2.0**.
 
 ## Features
 
@@ -15,15 +15,15 @@ A native iOS app for searching and browsing scotch whiskey reviews, powered by E
 - **Featured Whiskey** -- Highlighted pick on the Search tab (editable by admins)
 - **Browse** -- Alphabetical list of all scotches with filtering; detail view shows every review and price
 - **Standards** -- Reference-standard whiskeys by category, with their reviews
-- **Favorites** -- Saved per user in Elasticsearch
-- **Profile** -- Sign-in, About, and an admin users panel
+- **Favorites** -- Saved to your whiskeyweds.com account, so they match on the web
+- **Profile** -- Sign-in, About, and admin screens that need a passcode
 - **Bartender** -- Streaming (SSE) chat assistant backed by `whiskeyweds.com`
 - **Dark Theme** -- Matches the Whiskey World web app aesthetic
 
 ## Tech Stack
 
 - **SwiftUI** (iOS 17+), Swift 6
-- **URLSession** for direct Elasticsearch API calls; SSE client for the Bartender
+- **URLSession** for the whiskeyweds.com API; SSE client for the Bartender
 - **Xcode 16+**
 - **xcodegen** (`project.yml`) for project generation
 
@@ -39,15 +39,15 @@ A native iOS app for searching and browsing scotch whiskey reviews, powered by E
 ```
 WhiskeyWednesday/
 ├── App/           -- Entry point, ContentView (tabs, Bartender, About), auth, Profile
-├── Models/        -- Review, category, standard, featured-whiskey and ES response types
-├── Services/      -- ElasticSearchClient, QueryParser, QueryBuilder, Bartender streaming views
+├── Models/        -- Review, category, standard, featured-whiskey and API response types
+├── Services/      -- WhiskeyAPIClient, AdminPasscode, Bartender streaming views
 ├── ViewModels/    -- Search, Browse, Favorites, Featured; SSE client and models
 ├── Views/         -- SwiftUI views organized by tab (Search, Browse, Standards, Favorites, Shared)
 ├── Theme/         -- Color palette and styling constants
 └── Extensions/    -- String highlight helpers
 ```
 
-Data (search, browse, featured, favorites, standards, users) is read directly from an Elastic Cloud cluster using an API key; natural language queries are parsed client-side and converted to Elasticsearch bool queries. Only the Bartender chat goes through the `whiskeyweds.com` backend.
+Data (search, browse, featured, favorites, standards, users) comes from the `whiskeyweds.com` API, which also interprets the search text. The app contains no database address or key. The website checks the admin passcode, which the app keeps in the Keychain.
 
 See `OVERVIEW.md` for the original v1 design notes and `docs/notes/` for feature and debugging history.
 

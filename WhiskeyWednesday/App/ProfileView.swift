@@ -9,6 +9,9 @@ struct ProfileView: View {
     @State private var editingFeatured: FeaturedWhiskey?
     @State private var allUsers: [UserInfo] = []
     @State private var isLoadingUsers = false
+    @State private var hasPasscode = AdminPasscode.current != nil
+    @State private var passcode = ""
+    @State private var adminMessage: String?
     
     var body: some View {
         ZStack {
@@ -62,7 +65,37 @@ struct ProfileView: View {
                     .padding(.horizontal)
                     
                     // Admin section
-                    if authManager.isAdmin {
+                    if authManager.isAdmin && !hasPasscode {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Admin")
+                                .font(.headline)
+                                .foregroundColor(AppTheme.textPrimary)
+                            SecureField("Admin passcode", text: $passcode)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .padding(12)
+                                .background(AppTheme.inputBackground)
+                                .cornerRadius(10)
+                                .foregroundColor(AppTheme.textPrimary)
+                            Button("Unlock Admin") {
+                                AdminPasscode.save(passcode.trimmingCharacters(in: .whitespacesAndNewlines))
+                                passcode = ""
+                                Task { await loadUsers() }
+                            }
+                            .disabled(passcode.isEmpty || isLoadingUsers)
+                            if let adminMessage {
+                                Text(adminMessage)
+                                    .font(.caption)
+                                    .foregroundColor(AppTheme.accentRed)
+                            }
+                        }
+                        .padding(16)
+                        .background(AppTheme.cardBackground)
+                        .cornerRadius(12)
+                        .padding(.horizontal)
+                    }
+
+                    if authManager.isAdmin && hasPasscode {
                         VStack(spacing: 16) {
                             AdminFeaturedWhiskeySection(
                                 featuredVM: featuredVM,
@@ -105,6 +138,7 @@ struct ProfileView: View {
                         .buttonStyle(.plain)
                         
                         Button {
+                            AdminPasscode.save(nil)
                             authManager.signOut()
                         } label: {
                             HStack {
@@ -151,9 +185,15 @@ struct ProfileView: View {
     private func loadUsers() async {
         isLoadingUsers = true
         do {
-            allUsers = try await ElasticSearchClient.shared.fetchAllUsers()
+            allUsers = try await WhiskeyAPIClient.shared.fetchAllUsers()
+            adminMessage = nil
+            hasPasscode = true
+        } catch WhiskeyAPIError.wrongPasscode {
+            AdminPasscode.save(nil)
+            adminMessage = "Wrong admin passcode"
+            hasPasscode = false
         } catch {
-            print("Failed to load users: \(error)")
+            adminMessage = error.localizedDescription
         }
         isLoadingUsers = false
     }
@@ -541,8 +581,7 @@ private struct SetFeaturedSheet: View {
                                         id: existing.id,
                                         name: whiskeyName,
                                         setBy: authManager.currentUser?.username ?? "admin",
-                                        notes: notes.isEmpty ? nil : notes,
-                                        featuredDate: existing.featuredDate
+                                        notes: notes.isEmpty ? nil : notes
                                     )
                                 } else {
                                     // Create new

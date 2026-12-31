@@ -11,6 +11,7 @@ struct LoginView: View {
     @State private var email = ""
     @State private var showError = false
     @State private var errorMessage = ""
+    @State private var isSigningIn = false
     
     var body: some View {
         ZStack {
@@ -80,7 +81,7 @@ struct LoginView: View {
                     Button {
                         handleLogin()
                     } label: {
-                        Text("Sign In")
+                        Text(isSigningIn ? "Signing In..." : "Sign In")
                             .font(.headline)
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
@@ -88,7 +89,7 @@ struct LoginView: View {
                             .background(AppTheme.accentGradient)
                             .cornerRadius(10)
                     }
-                    .disabled(username.isEmpty || email.isEmpty)
+                    .disabled(username.isEmpty || email.isEmpty || isSigningIn)
                     .opacity(username.isEmpty || email.isEmpty ? 0.6 : 1.0)
                     .padding(.top, 8)
                 }
@@ -97,7 +98,7 @@ struct LoginView: View {
                 Spacer()
                 
                 // Disclaimer for prototype
-                Text("Prototype: Your data is stored locally on this device")
+                Text("Your favorites are saved to your whiskeyweds.com account")
                     .font(.caption2)
                     .foregroundColor(AppTheme.textSecondary.opacity(0.5))
                     .multilineTextAlignment(.center)
@@ -128,6 +129,8 @@ struct LoginView: View {
                 authManager.loadUser(existingUser)
                 Task {
                     await favoritesVM.loadFavorites(userUUID: existingUser.id.uuidString)
+                    // Confirm the account with the website. Offline, keep the saved one.
+                    try? await signIn(username: existingUser.username, email: existingUser.email)
                 }
             }
         }
@@ -146,19 +149,25 @@ struct LoginView: View {
             return
         }
         
-        // Reuse existing user if found, otherwise create new
-        let user: User
-        if let existingUser = users.first(where: { $0.username == username && $0.email == email }) {
-            user = existingUser
-        } else {
-            let newUser = User(username: username, email: email)
-            modelContext.insert(newUser)
-            user = newUser
-        }
-        
-        authManager.loadUser(user)
-        
+        isSigningIn = true
         Task {
+            do {
+                try await signIn(username: username, email: email)
+            } catch {
+                errorMessage = "Couldn't sign in. \(error.localizedDescription)"
+                showError = true
+            }
+            isSigningIn = false
+        }
+    }
+
+    private func signIn(username: String, email: String) async throws {
+        try await authManager.signIn(
+            username: username.trimmingCharacters(in: .whitespaces),
+            email: email.trimmingCharacters(in: .whitespaces),
+            in: modelContext
+        )
+        if let user = authManager.currentUser {
             await favoritesVM.loadFavorites(userUUID: user.id.uuidString)
         }
     }

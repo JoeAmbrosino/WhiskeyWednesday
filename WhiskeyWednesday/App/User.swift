@@ -8,10 +8,10 @@ final class User {
     var email: String
     var createdAt: Date
     
-    init(username: String, email: String) {
-        self.id = UUID()
+    init(id: UUID = UUID(), username: String, email: String, createdAt: Date = Date()) {
+        self.id = id
         self.username = username
         self.email = email
-        self.createdAt = Date()
+        self.createdAt = createdAt
     }
 }

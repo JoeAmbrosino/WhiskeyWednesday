@@ -6,7 +6,7 @@ final class StandardsViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
 
-    private let client = ElasticSearchClient.shared
+    private let client = WhiskeyAPIClient.shared
 
     func loadStandards() async {
         guard standardsBySource.isEmpty else { return }

@@ -1,7 +1,7 @@
 import Foundation
 
 struct FeaturedWhiskey: Identifiable {
-    let id: String          // ES document _id
+    let id: String          // record ID on the website
     let scotchName: String
     let featuredDate: Date
     let setBy: String
@@ -21,34 +21,6 @@ struct FeaturedWhiskey: Identifiable {
     }
 }
 
-// MARK: - ES response structs
-
-struct ESFeaturedSource: Decodable {
-    let scotchName: String
-    let featuredDate: Date
-    let setBy: String
-    let notes: String?
-
-    enum CodingKeys: String, CodingKey {
-        case scotchName  = "scotch_name"
-        case featuredDate = "featured_date"
-        case setBy       = "set_by"
-        case notes
-    }
-}
-
-struct ESFeaturedResponse: Decodable {
-    let hits: Hits
-
-    struct Hits: Decodable {
-        let hits: [Hit]
-    }
-
-    struct Hit: Decodable {
-        let _id: String
-        let _source: ESFeaturedSource
-    }
-}
 // MARK: - User Info (for admin panel)
 
 struct UserInfo: Identifiable {
@@ -71,34 +43,3 @@ struct UserInfo: Identifiable {
         return formatter.string(from: createdAt)
     }
 }
-
-// MARK: - ES User response structs
-
-struct ESUserSource: Decodable {
-    let uuid: String
-    let username: String
-    let email: String
-    let createdAt: Date
-    let lastLogin: Date
-
-    enum CodingKeys: String, CodingKey {
-        case uuid
-        case username
-        case email
-        case createdAt = "created_at"
-        case lastLogin = "last_login"
-    }
-}
-
-struct ESUserResponse: Decodable {
-    let hits: Hits
-
-    struct Hits: Decodable {
-        let hits: [Hit]
-    }
-
-    struct Hit: Decodable {
-        let _source: ESUserSource
-    }
-}
-

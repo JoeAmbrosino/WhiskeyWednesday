@@ -500,7 +500,7 @@ struct AboutView: View {
                         BulletPoint(text: "SwiftUI native iOS app")
                         BulletPoint(text: "Elasticsearch with semantic_text (Jina v5 embeddings)")
                         BulletPoint(text: "ELSER v2 sparse embeddings for hybrid search")
-                        BulletPoint(text: "Claude 4.6 Sonnet for AI chat via Elastic inference")
+                        BulletPoint(text: "Claude Sonnet for AI chat")
                         BulletPoint(text: "Server-Sent Events (SSE) for real-time streaming")
                         BulletPoint(text: "Cloudflare Workers backend at whiskeyweds.com")
                     }
@@ -687,6 +687,21 @@ struct ContentView: View {
             BartenderView()
                 .environmentObject(authManager)
                 .environmentObject(favoritesVM)
+        }
+        .alert(
+            "Remove this favorite?",
+            isPresented: Binding(
+                get: { favoritesVM.pendingRemoval != nil },
+                set: { if !$0 { favoritesVM.pendingRemoval = nil } }
+            ),
+            presenting: favoritesVM.pendingRemoval
+        ) { favorite in
+            Button("Remove", role: .destructive) {
+                Task { await favoritesVM.remove(favorite, confirmed: true) }
+            }
+            Button("Cancel", role: .cancel) { }
+        } message: { favorite in
+            Text("Your tasting notes for \(favorite.name) will be deleted too.")
         }
         .task {
             if let user = authManager.currentUser {

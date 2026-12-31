@@ -7,8 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		079F6439ECF918B1CA6FA7FF /* QueryBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92FDE2944EB0AD477602E173 /* QueryBuilder.swift */; };
-		09D5FF65CD29833595D8350F /* ParsedQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 515300E9546F93DBE3BD3E8C /* ParsedQuery.swift */; };
+		079F6439ECF918B1CA6FA7FF /* AdminPasscode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92FDE2944EB0AD477602E173 /* AdminPasscode.swift */; };
 		0E6B65972F57E3E600E94641 /* User.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E6B65962F57E3E600E94641 /* User.swift */; };
 		0E6B65992F57E3ED00E94641 /* AuthenticationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E6B65982F57E3ED00E94641 /* AuthenticationManager.swift */; };
 		0E6B659B2F57E3FC00E94641 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E6B659A2F57E3FC00E94641 /* LoginView.swift */; };
@@ -25,11 +24,9 @@
 		0E93A56E2F93B48B008127C3 /* BartenderSSEModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E93A56D2F93B48B008127C3 /* BartenderSSEModels.swift */; };
 		0E93A5702F93B4A8008127C3 /* SSEClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E93A56F2F93B4A8008127C3 /* SSEClient.swift */; };
 		0ECEA1F42F93B5940066FC50 /* BartenderStreamingViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ECEA1F32F93B5940066FC50 /* BartenderStreamingViews.swift */; };
-		1A57700ADE7706673415CEBE /* QueryParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D54B1E57815FE2C6CB96ED5 /* QueryParser.swift */; };
 		1E89B7C573A4661F9B1980FF /* ScotchDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2432AF863B2CE68BCAA9A0F /* ScotchDetailView.swift */; };
 		2B54F3EF57DE3063DDE1D417 /* FavoritesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01974B44F8A689B849B2EF83 /* FavoritesViewModel.swift */; };
-		310368A00F06C282718E7DB1 /* ElasticSearchClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47B2BA1132C8C57E8DB30D88 /* ElasticSearchClient.swift */; };
-		3547B269CA8F766E065445F3 /* QueryParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DC864B9171C85048C8EB2E9 /* QueryParserTests.swift */; };
+		310368A00F06C282718E7DB1 /* WhiskeyAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47B2BA1132C8C57E8DB30D88 /* WhiskeyAPIClient.swift */; };
 		3CB14C2176382CC9C96F9653 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = E22493EBB28DCC29CD142CFB /* AppTheme.swift */; };
 		40DCD470D8E7AA41EA3B0114 /* ParsedTermsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B5F600C4E8442A3E2B0813 /* ParsedTermsView.swift */; };
 		44B7B5187C6666D95BAABB57 /* FavoritesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC21DE2B5FDFA1B108E21F68 /* FavoritesView.swift */; };
@@ -38,7 +35,7 @@
 		673B1E56469F0A1781780CF1 /* String+Highlight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66D8AD4A664A532D29B6F76B /* String+Highlight.swift */; };
 		6933369FE9C2F2F6DE2F312D /* SearchResultsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6022BCE8A6F70E8004F63824 /* SearchResultsList.swift */; };
 		741CC9CD8C6F153F5C06C3A4 /* HintChipsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9DEA9EEAB97026641E0EC28 /* HintChipsView.swift */; };
-		7861E6BA9C9F6073BACAC560 /* ElasticSearchResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 153D11A556E7C5E7FE0F2CE3 /* ElasticSearchResponse.swift */; };
+		7861E6BA9C9F6073BACAC560 /* WhiskeyAPIResponses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 153D11A556E7C5E7FE0F2CE3 /* WhiskeyAPIResponses.swift */; };
 		7F5F2DD3CC206AF2D2A54252 /* SearchResultCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E6C750BF33697E5B6D16CD0 /* SearchResultCard.swift */; };
 		8560E173AEDC70CBA4A75630 /* FavoriteScotch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 906D5D3AAE3132B36014A933 /* FavoriteScotch.swift */; };
 		9156392FD1080BCFF0B1AB49 /* BrowseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 129580D476356AA215C9B6FD /* BrowseView.swift */; };
@@ -52,7 +49,7 @@
 		CC481E72C431C1D32FEE0B71 /* BrowseViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7BCB925EF0A22DD6E1BC696 /* BrowseViewModel.swift */; };
 		D367E04E4F30117881F4D17C /* WhiskeyWednesdayApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D6421EB7A027F8F8C6B1FA6 /* WhiskeyWednesdayApp.swift */; };
 		DC1184AF121BFA81C2C70F48 /* PaginationControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1ADDBCF98AAFB8D1AFF5CD2 /* PaginationControls.swift */; };
-		EF0C4D3E5A1DC45E999AC3A9 /* QueryBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5F26B7B3FF1772C7024BD84 /* QueryBuilderTests.swift */; };
+		EF0C4D3E5A1DC45E999AC3A9 /* WhiskeyAPITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5F26B7B3FF1772C7024BD84 /* WhiskeyAPITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -67,7 +64,6 @@
 
 /* Begin PBXFileReference section */
 		01974B44F8A689B849B2EF83 /* FavoritesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesViewModel.swift; sourceTree = "<group>"; };
-		0DC864B9171C85048C8EB2E9 /* QueryParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryParserTests.swift; sourceTree = "<group>"; };
 		0E6B65962F57E3E600E94641 /* User.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = User.swift; sourceTree = "<group>"; };
 		0E6B65982F57E3ED00E94641 /* AuthenticationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticationManager.swift; sourceTree = "<group>"; };
 		0E6B659A2F57E3FC00E94641 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
@@ -85,13 +81,11 @@
 		0E93A56F2F93B4A8008127C3 /* SSEClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSEClient.swift; sourceTree = "<group>"; };
 		0ECEA1F32F93B5940066FC50 /* BartenderStreamingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BartenderStreamingViews.swift; sourceTree = "<group>"; };
 		129580D476356AA215C9B6FD /* BrowseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowseView.swift; sourceTree = "<group>"; };
-		153D11A556E7C5E7FE0F2CE3 /* ElasticSearchResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElasticSearchResponse.swift; sourceTree = "<group>"; };
-		1D54B1E57815FE2C6CB96ED5 /* QueryParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryParser.swift; sourceTree = "<group>"; };
+		153D11A556E7C5E7FE0F2CE3 /* WhiskeyAPIResponses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhiskeyAPIResponses.swift; sourceTree = "<group>"; };
 		2A551D5DB7028F63A7B3656F /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
 		34B3E0A03C29EC9AAE819203 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		4259E46AFEA88ADD88F647EC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		47B2BA1132C8C57E8DB30D88 /* ElasticSearchClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElasticSearchClient.swift; sourceTree = "<group>"; };
-		515300E9546F93DBE3BD3E8C /* ParsedQuery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParsedQuery.swift; sourceTree = "<group>"; };
+		47B2BA1132C8C57E8DB30D88 /* WhiskeyAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhiskeyAPIClient.swift; sourceTree = "<group>"; };
 		6022BCE8A6F70E8004F63824 /* SearchResultsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchResultsList.swift; sourceTree = "<group>"; };
 		652401791E05525D91518A68 /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
 		66D8AD4A664A532D29B6F76B /* String+Highlight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Highlight.swift"; sourceTree = "<group>"; };
@@ -99,7 +93,7 @@
 		747F3AB692AECCBB7EA5840E /* ScotchReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScotchReview.swift; sourceTree = "<group>"; };
 		8C4B69852C4CD9CE393D543C /* WhiskeyWednesday.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WhiskeyWednesday.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		906D5D3AAE3132B36014A933 /* FavoriteScotch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteScotch.swift; sourceTree = "<group>"; };
-		92FDE2944EB0AD477602E173 /* QueryBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryBuilder.swift; sourceTree = "<group>"; };
+		92FDE2944EB0AD477602E173 /* AdminPasscode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminPasscode.swift; sourceTree = "<group>"; };
 		9E6C750BF33697E5B6D16CD0 /* SearchResultCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchResultCard.swift; sourceTree = "<group>"; };
 		A2432AF863B2CE68BCAA9A0F /* ScotchDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScotchDetailView.swift; sourceTree = "<group>"; };
 		AA11BB22CC33DD44EE55FF66 /* WhiskeyCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhiskeyCategory.swift; sourceTree = "<group>"; };
@@ -113,7 +107,7 @@
 		E9F5C78F05D75FAF41B9312E /* WhiskeyWednesdayTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WhiskeyWednesdayTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		EFE5276B13BF0F0087A01B28 /* SearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchViewModel.swift; sourceTree = "<group>"; };
 		F4B5F600C4E8442A3E2B0813 /* ParsedTermsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParsedTermsView.swift; sourceTree = "<group>"; };
-		F5F26B7B3FF1772C7024BD84 /* QueryBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryBuilderTests.swift; sourceTree = "<group>"; };
+		F5F26B7B3FF1772C7024BD84 /* WhiskeyAPITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhiskeyAPITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -151,9 +145,8 @@
 		3E6EE2455808C8CDBA0F419C /* Services */ = {
 			isa = PBXGroup;
 			children = (
-				47B2BA1132C8C57E8DB30D88 /* ElasticSearchClient.swift */,
-				92FDE2944EB0AD477602E173 /* QueryBuilder.swift */,
-				1D54B1E57815FE2C6CB96ED5 /* QueryParser.swift */,
+				47B2BA1132C8C57E8DB30D88 /* WhiskeyAPIClient.swift */,
+				92FDE2944EB0AD477602E173 /* AdminPasscode.swift */,
 				0ECEA1F32F93B5940066FC50 /* BartenderStreamingViews.swift */,
 			);
 			path = Services;
@@ -204,9 +197,8 @@
 		9BC56292438C5EF1CE28E909 /* Models */ = {
 			isa = PBXGroup;
 			children = (
-				153D11A556E7C5E7FE0F2CE3 /* ElasticSearchResponse.swift */,
+				153D11A556E7C5E7FE0F2CE3 /* WhiskeyAPIResponses.swift */,
 				906D5D3AAE3132B36014A933 /* FavoriteScotch.swift */,
-				515300E9546F93DBE3BD3E8C /* ParsedQuery.swift */,
 				747F3AB692AECCBB7EA5840E /* ScotchReview.swift */,
 				AA11BB22CC33DD44EE55FF66 /* WhiskeyCategory.swift */,
 				0E8BCC522F7C9D5700ADB35F /* WhiskeyStandard.swift */,
@@ -218,8 +210,7 @@
 		A6E6CEEF06A739B4004BCA72 /* WhiskeyWednesdayTests */ = {
 			isa = PBXGroup;
 			children = (
-				F5F26B7B3FF1772C7024BD84 /* QueryBuilderTests.swift */,
-				0DC864B9171C85048C8EB2E9 /* QueryParserTests.swift */,
+				F5F26B7B3FF1772C7024BD84 /* WhiskeyAPITests.swift */,
 				AA33BB44CC55DD66EE77FF88 /* WhiskeyCategoryTests.swift */,
 			);
 			path = WhiskeyWednesdayTests;
@@ -377,8 +368,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				EF0C4D3E5A1DC45E999AC3A9 /* QueryBuilderTests.swift in Sources */,
-				3547B269CA8F766E065445F3 /* QueryParserTests.swift in Sources */,
+				EF0C4D3E5A1DC45E999AC3A9 /* WhiskeyAPITests.swift in Sources */,
 				AA33BB44CC55DD66EE77FF01 /* WhiskeyCategoryTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -399,8 +389,8 @@
 				CC481E72C431C1D32FEE0B71 /* BrowseViewModel.swift in Sources */,
 				0E6B65972F57E3E600E94641 /* User.swift in Sources */,
 				A23BDD59490A469FDBDCE34C /* ContentView.swift in Sources */,
-				310368A00F06C282718E7DB1 /* ElasticSearchClient.swift in Sources */,
-				7861E6BA9C9F6073BACAC560 /* ElasticSearchResponse.swift in Sources */,
+				310368A00F06C282718E7DB1 /* WhiskeyAPIClient.swift in Sources */,
+				7861E6BA9C9F6073BACAC560 /* WhiskeyAPIResponses.swift in Sources */,
 				0E93A5702F93B4A8008127C3 /* SSEClient.swift in Sources */,
 				0E6B65992F57E3ED00E94641 /* AuthenticationManager.swift in Sources */,
 				0E8BCC5E2F7CB46B00ADB35F /* BottleScannerView.swift in Sources */,
@@ -412,12 +402,10 @@
 				660B43C4339638328149E263 /* LoadingView.swift in Sources */,
 				0E8BCC5A2F7C9DC800ADB35F /* StandardsView.swift in Sources */,
 				DC1184AF121BFA81C2C70F48 /* PaginationControls.swift in Sources */,
-				09D5FF65CD29833595D8350F /* ParsedQuery.swift in Sources */,
 				0E93A56E2F93B48B008127C3 /* BartenderSSEModels.swift in Sources */,
 				40DCD470D8E7AA41EA3B0114 /* ParsedTermsView.swift in Sources */,
-				079F6439ECF918B1CA6FA7FF /* QueryBuilder.swift in Sources */,
+				079F6439ECF918B1CA6FA7FF /* AdminPasscode.swift in Sources */,
 				0E8BCC5C2F7CA4C800ADB35F /* StandardReviewsView.swift in Sources */,
-				1A57700ADE7706673415CEBE /* QueryParser.swift in Sources */,
 				1E89B7C573A4661F9B1980FF /* ScotchDetailView.swift in Sources */,
 				CACD1892A7670BEF3FAD5484 /* ScotchReview.swift in Sources */,
 				7F5F2DD3CC206AF2D2A54252 /* SearchResultCard.swift in Sources */,

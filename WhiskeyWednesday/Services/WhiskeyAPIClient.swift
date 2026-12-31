@@ -69,314 +69,175 @@ enum BartenderPrompt: String, CaseIterable {
 
 // MARK: - Whiskey API Client
 
-final class ElasticSearchClient: Sendable {
-    static let shared = ElasticSearchClient()
+/// All of the app's data comes from whiskeyweds.com, so no database address or key ships in the app.
+final class WhiskeyAPIClient: Sendable {
+    static let shared = WhiskeyAPIClient()
+    static let baseURL = "https://whiskeyweds.com/api/whiskey"
 
-    private let baseURL = "https://whiskey.es.us-east-2.aws.elastic-cloud.com"
-    private let apiKey = "T3ZUa2Nwc0J1ejF5dkcxZGxxY0g6alpmYW9fSEFURVdhRHBmZkZ4SHZGdw=="
-    private let index = "scotch_review"
-    private let favoritesIndex = "whiskey_favorites"
-    private let featuredIndex = "whiskey_featured"
     private let session: URLSession
 
-    private init() {
+    init(session: URLSession? = nil) {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 60
         config.timeoutIntervalForResource = 120
-        self.session = URLSession(configuration: config)
+        self.session = session ?? URLSession(configuration: config)
     }
 
-    private var authHeaders: [String: String] {
-        [
-            "Authorization": "ApiKey \(apiKey)",
-            "Content-Type": "application/json"
-        ]
+    // MARK: - Reviews
+
+    struct SearchResults {
+        let reviews: [ScotchReview]
+        let total: Int
+        let parsedTerms: [String]
     }
 
-    // MARK: - Search
-
-    func search(query: String, size: Int = 20, from: Int = 0, mode: String = "semantic") async throws -> ESSearchResponse {
-        let parsed = QueryParser.parse(query)
-        let esQuery = QueryBuilder.build(from: parsed)
-        let body = QueryBuilder.buildRequestBody(
-            query: esQuery,
-            size: size,
-            from: from,
-            hasPriceFilters: parsed.hasPriceFilters
+    func search(query: String, size: Int = 20, from: Int = 0) async throws -> SearchResults {
+        let reply: APIReviewList = try await send("GET", ["search"], query: [
+            "q": query, "size": "\(size)", "from_": "\(from)", "mode": "fuzzy"
+        ])
+        return SearchResults(
+            reviews: reply.results.map(\.review),
+            total: reply.total ?? reply.results.count,
+            parsedTerms: reply.parsedTerms ?? []
         )
-
-        print("🔍 Search request for: \(query)")
-        let startTime = Date()
-        let data = try await post(path: "/\(index)/_search", body: body)
-        let elapsed = Date().timeIntervalSince(startTime)
-        print("✅ Search completed in \(String(format: "%.2f", elapsed))s")
-
-        do {
-            let searchResponse = try JSONDecoder().decode(ESSearchResponse.self, from: data)
-            print("📊 Found \(searchResponse.hits.total.value) results")
-            return searchResponse
-        } catch {
-            print("❌ Decoding error: \(error)")
-            throw error
-        }
     }
-
-    // MARK: - Count
 
     func count() async throws -> Int {
-        let data = try await get(path: "/\(index)/_count")
-        let response = try JSONDecoder().decode(ESCountResponse.self, from: data)
-        return response.count
+        let reply: APICount = try await send("GET", ["count"])
+        return reply.count
     }
-
-    // MARK: - All Names
 
     func allNames() async throws -> [(name: String, category: String?)] {
-        let body: [String: Any] = [
-            "size": 10000,
-            "_source": ["name", "category"],
-            "query": ["exists": ["field": "name"]]
-        ]
-        let data = try await post(path: "/\(index)/_search", body: body)
-        let response = try JSONDecoder().decode(ESSearchResponse.self, from: data)
-        var nameMap: [String: String?] = [:]
-        for hit in response.hits.hits {
-            if let name = hit._source.name, nameMap[name] == nil {
-                nameMap[name] = hit._source.category
-            }
-        }
-        return nameMap.map { (name: $0.key, category: $0.value) }.sorted { $0.name < $1.name }
+        let reply: APINames = try await send("GET", ["names"])
+        return reply.names.map { (name: $0, category: reply.categories?[$0] ?? nil) }
     }
 
-    // MARK: - Details by Name
-
-    func details(name: String) async throws -> ESSearchResponse {
-        let body: [String: Any] = [
-            "size": 100,
-            "_source": ["name", "description", "price", "currency", "category"],
-            "query": ["match_phrase": ["name": name]]
-        ]
-        let data = try await post(path: "/\(index)/_search", body: body)
-        return try JSONDecoder().decode(ESSearchResponse.self, from: data)
-    }
-
-    // MARK: - User Login/Registration
-
-    @discardableResult
-    func indexUser(id: UUID, username: String, email: String, createdAt: Date) async throws -> Data {
-        let formatter = ISO8601DateFormatter()
-        let body: [String: Any] = [
-            "uuid": id.uuidString,
-            "username": username,
-            "email": email,
-            "created_at": formatter.string(from: createdAt),
-            "last_login": formatter.string(from: Date())
-        ]
-        return try await put(path: "/whiskey_users/_doc/\(id.uuidString)", body: body)
-    }
-
-    func fetchAllUsers() async throws -> [UserInfo] {
-        let body: [String: Any] = [
-            "size": 100,
-            "sort": [["last_login": ["order": "desc"]]]
-        ]
-        let data = try await post(path: "/whiskey_users/_search", body: body)
-        let response = try iso8601Decoder.decode(ESUserResponse.self, from: data)
-        return response.hits.hits.map { hit in
-            let src = hit._source
-            return UserInfo(
-                id: src.uuid,
-                username: src.username,
-                email: src.email,
-                createdAt: src.createdAt,
-                lastLogin: src.lastLogin
-            )
-        }
-    }
-
-    // MARK: - Favorites
-
-    @discardableResult
-    func addFavorite(userUUID: String, review: ScotchReview) async throws -> Data {
-        let docID = "\(userUUID)_\(review.id)"
-        var body: [String: Any] = [
-            "user_uuid": userUUID,
-            "scotch_id": review.id,
-            "name": review.name,
-            "description": review.description,
-            "date_added": ISO8601DateFormatter().string(from: Date())
-        ]
-        if let price = review.price { body["price"] = price }
-        if let currency = review.currency { body["currency"] = currency }
-        if let category = review.category { body["category"] = category.rawValue }
-        return try await put(path: "/\(favoritesIndex)/_doc/\(docID)", body: body)
-    }
-
-    @discardableResult
-    func removeFavorite(userUUID: String, scotchId: String) async throws -> Data {
-        let docID = "\(userUUID)_\(scotchId)"
-        return try await delete(path: "/\(favoritesIndex)/_doc/\(docID)")
-    }
-
-    func fetchFavorites(userUUID: String) async throws -> [FavoriteScotch] {
-        let body: [String: Any] = [
-            "size": 10000,
-            "query": ["term": ["user_uuid.keyword": userUUID]],
-            "sort": [["date_added": ["order": "desc"]]]
-        ]
-        let data = try await post(path: "/\(favoritesIndex)/_search", body: body)
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        let response = try decoder.decode(ESFavoritesResponse.self, from: data)
-        return response.hits.hits.map { $0._source }
+    func details(name: String) async throws -> [ScotchReview] {
+        let reply: APIReviewList = try await send("GET", ["details"], query: ["name": name])
+        return reply.results.map(\.review)
     }
 
     // MARK: - Reference Standards
 
     func fetchStandards() async throws -> [WhiskeyStandard] {
-        let body: [String: Any] = [
-            "size": 100,
-            "query": ["match_all": [:]],
-            "sort": [
-                ["source": ["order": "asc"]],
-                ["category_name.keyword": ["order": "asc"]]
-            ]
-        ]
-        let data = try await post(path: "/whiskey_reference_standards/_search", body: body)
-        let response = try JSONDecoder().decode(ESStandardsResponse.self, from: data)
-        return response.hits.hits.map { $0._source }
+        let reply: APIStandards = try await send("GET", ["standards"])
+        return reply.standards
     }
-
-    // MARK: - Single Standard Lookup
 
     func fetchStandard(id: String) async throws -> WhiskeyStandard? {
-        let data = try await get(path: "/whiskey_reference_standards/_doc/\(id)")
-        let response = try JSONDecoder().decode(ESStandardGetResponse.self, from: data)
-        return response._source
+        try await fetchStandards().first { $0.standardId == id }
     }
 
-    // MARK: - Reviews by Standard
-
     func fetchReviewsByStandard(standardId: String, size: Int = 100) async throws -> [ScotchReview] {
-        let body: [String: Any] = [
-            "size": size,
-            "query": ["term": ["standard_id.keyword": standardId]],
-            "sort": [["review_point": ["order": "desc"]]]
+        let reply: APIReviewList = try await send("GET", ["reviews", "by-standard"], query: [
+            "standard_id": standardId, "size": "\(size)", "sort": "points"
+        ])
+        return reply.results.map(\.review)
+    }
+
+    // MARK: - Account
+
+    /// Finds the account for this username and email, or creates it.
+    func signIn(username: String, email: String) async throws -> APIAccount {
+        try await send("POST", ["login"], body: ["username": username, "email": email])
+    }
+
+    // MARK: - Favorites
+
+    func fetchFavorites(userUUID: String) async throws -> [FavoriteScotch] {
+        let reply: APIFavorites = try await send("GET", ["favorites", userUUID])
+        return reply.favorites.map { FavoriteScotch($0, userUUID: userUUID) }
+    }
+
+    /// Saving a favorite that already exists leaves it, and its tasting notes, unchanged.
+    func addFavorite(_ favorite: FavoriteScotch, userUUID: String) async throws {
+        var body = [
+            "user_uuid": userUUID,
+            "scotch_id": favorite.scotchId,
+            "name": favorite.name,
+            "description": favorite.descriptionText
         ]
-        let data = try await post(path: "/\(index)/_search", body: body)
-        let searchResponse = try JSONDecoder().decode(ESSearchResponse.self, from: data)
-        return searchResponse.hits.hits.compactMap { hit in
-            guard let name = hit._source.name else { return nil }
-            let src = hit._source
-            let priceRaw = src.price?.stringValue ?? src.Price?.stringValue
-            let category = src.category.flatMap { WhiskeyCategory(rawValue: $0) }
-                ?? WhiskeyCategory.classify(name: name, description: src.description ?? "")
-            return ScotchReview(
-                id: hit._id,
-                name: name,
-                description: src.description ?? "",
-                price: priceRaw,
-                currency: src.currency,
-                score: src.reviewPoint.map { Double($0) },
-                category: category,
-                standardId: src.standardId
-            )
+        body["price"] = favorite.price
+        body["currency"] = favorite.currency
+        body["category"] = favorite.category
+        let _: APIErrorReply = try await send("POST", ["favorites"], body: body)
+    }
+
+    func removeFavorite(userUUID: String, scotchId: String) async throws {
+        let _: APIErrorReply = try await send("DELETE", ["favorites", userUUID, scotchId])
+    }
+
+    /// Copies favorites, with their notes, to another account. The originals stay.
+    func copyFavorites(from oldUUID: String, to newUUID: String) async throws {
+        let existing = Set(try await fetchFavorites(userUUID: newUUID).map(\.scotchId))
+        // Oldest first, so the newest favorites stay at the top
+        for favorite in try await fetchFavorites(userUUID: oldUUID).reversed()
+        where !existing.contains(favorite.scotchId) {
+            try await addFavorite(favorite, userUUID: newUUID)
+            if favorite.hasNotes, let notes = favorite.tastingNotes {
+                let _: APIErrorReply = try await send(
+                    "PUT", ["favorites", newUUID, favorite.scotchId, "notes"], body: ["notes": notes]
+                )
+            }
         }
     }
 
     // MARK: - Featured Whiskey
 
-    private var iso8601Decoder: JSONDecoder {
-        let d = JSONDecoder()
-        d.dateDecodingStrategy = .iso8601
-        return d
+    func fetchCurrentFeatured() async throws -> FeaturedWhiskey? {
+        let reply: APICurrentFeatured = try await send("GET", ["featured"])
+        return reply.featured?.featured
     }
 
-    func fetchCurrentFeatured() async throws -> FeaturedWhiskey? {
-        let body: [String: Any] = [
-            "size": 1,
-            "query": ["match_all": [:]],
-            "sort": [["featured_date": ["order": "desc"]]]
-        ]
-        let data = try await post(path: "/\(featuredIndex)/_search", body: body)
-        let response = try iso8601Decoder.decode(ESFeaturedResponse.self, from: data)
-        guard let hit = response.hits.hits.first else { return nil }
-        let src = hit._source
-        return FeaturedWhiskey(id: hit._id, scotchName: src.scotchName,
-                               featuredDate: src.featuredDate, setBy: src.setBy, notes: src.notes)
+    // MARK: - Admin (the website checks the passcode)
+
+    func fetchAllUsers() async throws -> [UserInfo] {
+        let reply: APIUsers = try await send("GET", ["admin", "users"], admin: true)
+        return reply.users.map {
+            UserInfo(id: $0.uuid, username: $0.username ?? "", email: $0.email ?? "",
+                     createdAt: APIDate.parse($0.createdAt), lastLogin: APIDate.parse($0.lastLogin))
+        }
     }
 
     func fetchFeaturedHistory() async throws -> [FeaturedWhiskey] {
-        let body: [String: Any] = [
-            "size": 50,
-            "query": ["match_all": [:]],
-            "sort": [["featured_date": ["order": "desc"]]]
-        ]
-        let data = try await post(path: "/\(featuredIndex)/_search", body: body)
-        let response = try iso8601Decoder.decode(ESFeaturedResponse.self, from: data)
-        return response.hits.hits.map { hit in
-            let src = hit._source
-            return FeaturedWhiskey(id: hit._id, scotchName: src.scotchName,
-                                   featuredDate: src.featuredDate, setBy: src.setBy, notes: src.notes)
-        }
+        let reply: APIFeaturedHistory = try await send("GET", ["admin", "featured"], admin: true)
+        return reply.history.map(\.featured)
     }
 
-    @discardableResult
-    func setFeaturedWhiskey(name: String, setBy: String, notes: String?) async throws -> Data {
-        var body: [String: Any] = [
-            "scotch_name": name,
-            "featured_date": ISO8601DateFormatter().string(from: Date()),
-            "set_by": setBy
-        ]
-        if let notes, !notes.isEmpty { body["notes"] = notes }
-        return try await post(path: "/\(featuredIndex)/_doc", body: body)
+    /// Features a whiskey now, or edits an earlier one when given its ID.
+    func saveFeaturedWhiskey(id: String? = nil, name: String, setBy: String, notes: String?) async throws {
+        let _: APIErrorReply = try await send(
+            id == nil ? "POST" : "PUT",
+            ["admin", "featured"] + (id.map { [$0] } ?? []),
+            body: ["scotch_name": name, "set_by": setBy, "notes": notes ?? ""],
+            admin: true
+        )
     }
 
-    @discardableResult
-    func updateFeaturedWhiskey(id: String, name: String, setBy: String, notes: String?, featuredDate: Date) async throws -> Data {
-        var body: [String: Any] = [
-            "scotch_name": name,
-            "featured_date": ISO8601DateFormatter().string(from: featuredDate),
-            "set_by": setBy
-        ]
-        if let notes, !notes.isEmpty { body["notes"] = notes }
-        return try await put(path: "/\(featuredIndex)/_doc/\(id)", body: body)
-    }
-
-    // MARK: - Bartender AI (Will be replaced with SSE streaming in Phase 2)
+    // MARK: - Bartender fallback (used only if the streamed answer is empty)
     
     func bartenderChat(userMessage: String, conversationHistory: [ChatMessage] = []) async throws -> BartenderResponse {
-        // TEMPORARY: Using search API until SSE streaming is implemented
-        let searchResults = try await search(query: userMessage, size: 5, mode: "semantic")
-        
-        // Convert to whiskey suggestions
-        let suggestions = searchResults.hits.hits.compactMap { hit -> WhiskeySuggestion? in
-            guard let name = hit._source.name else { return nil }
-            let src = hit._source
-            let priceRaw = src.price?.stringValue ?? src.Price?.stringValue
-            
-            // Generate a reason based on the query
-            let reason = generateRecommendationReason(userMessage: userMessage, whiskey: src)
-            
-            return WhiskeySuggestion(
-                id: hit._id,
-                name: name,
-                description: src.description ?? "",
-                price: priceRaw,
-                score: src.reviewPoint.map { Double($0) },
-                reason: reason
+        let found = try await search(query: userMessage, size: 5)
+        let suggestions = found.reviews.map { review in
+            WhiskeySuggestion(
+                id: review.id,
+                name: review.name,
+                description: review.description,
+                price: review.price,
+                score: review.score,
+                reason: generateRecommendationReason(userMessage: userMessage, whiskey: review)
             )
         }
-        
+
         // Generate AI response text
         let responseText = generateBartenderResponse(userMessage: userMessage, suggestions: suggestions)
         
         return BartenderResponse(message: responseText, suggestions: suggestions)
     }
     
-    private func generateRecommendationReason(userMessage: String, whiskey: ESSearchResponse.ESSource) -> String {
+    private func generateRecommendationReason(userMessage: String, whiskey: ScotchReview) -> String {
         let lower = userMessage.lowercased()
-        let description = whiskey.description?.lowercased() ?? ""
+        let description = whiskey.description.lowercased()
         
         // Pattern matching for common requests
         if lower.contains("smooth") && description.contains("smooth") {
@@ -395,7 +256,7 @@ final class ElasticSearchClient: Sendable {
             return "Classic bourbon with excellent reviews"
         } else if lower.contains("scotch") {
             return "Fine scotch whisky"
-        } else if let price = whiskey.price?.stringValue, lower.contains("under") {
+        } else if let price = whiskey.price, lower.contains("under") {
             return "Great value at \(price)"
         } else {
             return "Highly rated and matches your preferences"
@@ -431,89 +292,67 @@ final class ElasticSearchClient: Sendable {
         }
     }
 
-    // MARK: - Private HTTP Methods
+    // MARK: - Requests
 
-    private func get(path: String) async throws -> Data {
-        guard let url = URL(string: baseURL + path) else {
-            throw ESError.invalidURL
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        for (key, value) in authHeaders {
-            request.setValue(value, forHTTPHeaderField: key)
-        }
-        let (data, response) = try await session.data(for: request)
-        try validateResponse(response)
-        return data
+    private static let unreserved = CharacterSet(
+        charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
+    )
+
+    private static func encode(_ text: String) -> String {
+        text.addingPercentEncoding(withAllowedCharacters: unreserved) ?? ""
     }
 
-    private func post(path: String, body: [String: Any]) async throws -> Data {
-        guard let url = URL(string: baseURL + path) else {
-            throw ESError.invalidURL
+    private func send<Reply: Decodable>(
+        _ method: String,
+        _ path: [String],
+        query: [String: String] = [:],
+        body: [String: String]? = nil,
+        admin: Bool = false
+    ) async throws -> Reply {
+        var address = ([Self.baseURL] + path.map(Self.encode)).joined(separator: "/")
+        if !query.isEmpty {
+            address += "?" + query.map { "\($0.key)=\(Self.encode($0.value))" }.sorted().joined(separator: "&")
         }
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        for (key, value) in authHeaders {
-            request.setValue(value, forHTTPHeaderField: key)
-        }
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
-        let (data, response) = try await session.data(for: request)
-        try validateResponse(response)
-        return data
-    }
+        guard let url = URL(string: address) else { throw WhiskeyAPIError.invalidURL }
 
-    private func put(path: String, body: [String: Any]) async throws -> Data {
-        guard let url = URL(string: baseURL + path) else {
-            throw ESError.invalidURL
-        }
         var request = URLRequest(url: url)
-        request.httpMethod = "PUT"
-        for (key, value) in authHeaders {
-            request.setValue(value, forHTTPHeaderField: key)
+        request.httpMethod = method
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONEncoder().encode(body)
         }
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
-        let (data, response) = try await session.data(for: request)
-        try validateResponse(response)
-        return data
-    }
+        if admin {
+            guard let passcode = AdminPasscode.current else { throw WhiskeyAPIError.wrongPasscode }
+            request.setValue(passcode, forHTTPHeaderField: "X-Admin-Key")
+        }
 
-    private func delete(path: String) async throws -> Data {
-        guard let url = URL(string: baseURL + path) else {
-            throw ESError.invalidURL
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = "DELETE"
-        for (key, value) in authHeaders {
-            request.setValue(value, forHTTPHeaderField: key)
-        }
         let (data, response) = try await session.data(for: request)
-        try validateResponse(response)
-        return data
-    }
-
-    private func validateResponse(_ response: URLResponse) throws {
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw ESError.invalidResponse
+        guard let http = response as? HTTPURLResponse else { throw WhiskeyAPIError.invalidResponse }
+        if http.statusCode == 401 { throw WhiskeyAPIError.wrongPasscode }
+        let problem = (try? JSONDecoder().decode(APIErrorReply.self, from: data))?.error
+        guard (200...299).contains(http.statusCode), problem == nil else {
+            throw WhiskeyAPIError.server(problem ?? "HTTP \(http.statusCode)")
         }
-        guard (200...299).contains(httpResponse.statusCode) else {
-            throw ESError.httpError(statusCode: httpResponse.statusCode)
-        }
+        return try JSONDecoder().decode(Reply.self, from: data)
     }
 }
 
-enum ESError: LocalizedError {
+enum WhiskeyAPIError: LocalizedError, Equatable {
     case invalidURL
     case invalidResponse
-    case httpError(statusCode: Int)
+    case wrongPasscode
+    case server(String)
 
     var errorDescription: String? {
         switch self {
         case .invalidURL: return "Invalid URL"
         case .invalidResponse: return "Invalid response from server"
-        case .httpError(let code): return "HTTP error \(code)"
+        case .wrongPasscode: return "Wrong admin passcode"
+        case .server(let message): return "whiskeyweds.com had a problem: \(message)"
         }
     }
 }
+
 // MARK: - Bartender ViewModel
 
 @MainActor
@@ -534,7 +373,7 @@ final class BartenderViewModel: ObservableObject {
     @Published var currentPlan: String = ""
     @Published var contextSummary: String = ""
     
-    private let client = ElasticSearchClient.shared
+    private let client = WhiskeyAPIClient.shared
     private let sseClient = SSEClient()
     
     init() {
@@ -609,8 +448,8 @@ final class BartenderViewModel: ObservableObject {
             let requestBody = BartenderChatRequest(message: userMessage, history: Array(history))
             let jsonData = try JSONEncoder().encode(requestBody)
             
-            guard let url = URL(string: "https://whiskeyweds.com/api/whiskey/bartender/chat") else {
-                throw ESError.invalidURL
+            guard let url = URL(string: "\(WhiskeyAPIClient.baseURL)/bartender/chat") else {
+                throw WhiskeyAPIError.invalidURL
             }
             
             print("🔵 Connecting to bartender SSE at \(url.absoluteString)")

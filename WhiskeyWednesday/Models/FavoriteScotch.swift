@@ -1,6 +1,6 @@
 import Foundation
 
-struct FavoriteScotch: Identifiable, Codable {
+struct FavoriteScotch: Identifiable {
     var scotchId: String
     var name: String
     var descriptionText: String
@@ -9,18 +9,23 @@ struct FavoriteScotch: Identifiable, Codable {
     var category: String?
     var dateAdded: Date
     var userUUID: String
+    /// Written on the website, and deleted along with the favorite.
+    var tastingNotes: String?
 
     var id: String { "\(userUUID)_\(scotchId)" }
 
-    enum CodingKeys: String, CodingKey {
-        case scotchId = "scotch_id"
-        case name
-        case descriptionText = "description"
-        case price
-        case currency
-        case category
-        case dateAdded = "date_added"
-        case userUUID = "user_uuid"
+    var hasNotes: Bool { !(tastingNotes ?? "").isEmpty }
+
+    init(_ saved: APIFavorite, userUUID: String) {
+        self.scotchId = saved.scotchId
+        self.name = saved.name
+        self.descriptionText = saved.description
+        self.price = saved.price?.stringValue
+        self.currency = saved.currency
+        self.category = saved.category
+        self.dateAdded = APIDate.parse(saved.dateAdded)
+        self.userUUID = userUUID
+        self.tastingNotes = saved.tastingNotes
     }
 
     init(from review: ScotchReview, userUUID: String) {
