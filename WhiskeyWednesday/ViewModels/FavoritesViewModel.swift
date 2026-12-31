@@ -6,6 +6,7 @@ final class FavoritesViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var pendingRemoval: FavoriteScotch?
+    @Published var editingNotes: FavoriteScotch?
 
     private let client: WhiskeyAPIClient
 
@@ -28,6 +29,17 @@ final class FavoritesViewModel: ObservableObject {
 
     func isFavorite(_ scotchId: String) -> Bool {
         favorites.contains { $0.scotchId == scotchId }
+    }
+
+    func favorite(for scotchId: String) -> FavoriteScotch? {
+        favorites.first { $0.scotchId == scotchId }
+    }
+
+    func saveNotes(_ notes: String, for favorite: FavoriteScotch) async throws {
+        let saved = try await client.saveNotes(notes, userUUID: favorite.userUUID, scotchId: favorite.scotchId)
+        if let index = favorites.firstIndex(where: { $0.id == favorite.id }) {
+            favorites[index].tastingNotes = saved
+        }
     }
 
     func toggle(_ review: ScotchReview, userUUID: String) async {

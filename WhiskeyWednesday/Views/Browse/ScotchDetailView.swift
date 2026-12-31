@@ -58,11 +58,12 @@ struct ScotchDetailView: View {
                             ForEach(reviews) { review in
                                 ReviewDetailCard(
                                     review: review,
-                                    isFavorite: favoritesVM.isFavorite(review.id),
+                                    favorite: favoritesVM.favorite(for: review.id),
                                     onToggle: {
                                         guard let user = authManager.currentUser else { return }
                                         Task { await favoritesVM.toggle(review, userUUID: user.id.uuidString) }
-                                    }
+                                    },
+                                    onEditNotes: { favoritesVM.editingNotes = $0 }
                                 )
                             }
                         }
@@ -135,8 +136,11 @@ private struct StandardInfoCard: View {
 
 private struct ReviewDetailCard: View {
     let review: ScotchReview
-    let isFavorite: Bool
+    let favorite: FavoriteScotch?
     let onToggle: () -> Void
+    let onEditNotes: (FavoriteScotch) -> Void
+
+    private var isFavorite: Bool { favorite != nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -171,6 +175,10 @@ private struct ReviewDetailCard: View {
                 .font(.body)
                 .foregroundColor(AppTheme.textPrimary)
                 .lineSpacing(4)
+
+            if let favorite {
+                TastingNotesSection(favorite: favorite, onEdit: onEditNotes)
+            }
         }
         .padding(16)
         .background(AppTheme.cardBackground)

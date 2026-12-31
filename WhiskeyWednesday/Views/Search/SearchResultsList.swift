@@ -2,8 +2,9 @@ import SwiftUI
 
 struct SearchResultsList: View {
     let results: [ScotchReview]
-    let favoriteIds: Set<String>
+    let favorites: [String: FavoriteScotch]
     let onToggleFavorite: (ScotchReview) -> Void
+    let onEditNotes: (FavoriteScotch) -> Void
 
     var body: some View {
         if results.isEmpty {
@@ -14,8 +15,9 @@ struct SearchResultsList: View {
                     NavigationLink(value: review) {
                         SearchResultCard(
                             review: review,
-                            isFavorite: favoriteIds.contains(review.id),
-                            onToggleFavorite: { onToggleFavorite(review) }
+                            favorite: favorites[review.id],
+                            onToggleFavorite: { onToggleFavorite(review) },
+                            onEditNotes: onEditNotes
                         )
                         .equatable()
                     }

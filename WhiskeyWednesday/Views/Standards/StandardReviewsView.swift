@@ -69,11 +69,12 @@ struct StandardReviewsView: View {
                             } label: {
                                 SearchResultCard(
                                     review: review,
-                                    isFavorite: favoritesVM.isFavorite(review.id),
+                                    favorite: favoritesVM.favorite(for: review.id),
                                     onToggleFavorite: {
                                         guard let uuid = authManager.currentUser?.id.uuidString else { return }
                                         Task { await favoritesVM.toggle(review, userUUID: uuid) }
-                                    }
+                                    },
+                                    onEditNotes: { favoritesVM.editingNotes = $0 }
                                 )
                             }
                             .buttonStyle(.plain)

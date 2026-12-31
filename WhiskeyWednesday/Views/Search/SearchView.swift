@@ -13,8 +13,8 @@ struct SearchView: View {
     @State private var shouldPreloadCamera = false
 
     // O(1) lookup pre-computed once per favorites change, not per card per render
-    private var favoriteIds: Set<String> {
-        Set(favoritesVM.favorites.map(\.scotchId))
+    private var favorites: [String: FavoriteScotch] {
+        Dictionary(favoritesVM.favorites.map { ($0.scotchId, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
     var body: some View {
@@ -197,11 +197,12 @@ struct SearchView: View {
                     } else {
                         SearchResultsList(
                             results: viewModel.results,
-                            favoriteIds: favoriteIds,
+                            favorites: favorites,
                             onToggleFavorite: { review in
                                 guard let user = authManager.currentUser else { return }
                                 Task { await favoritesVM.toggle(review, userUUID: user.id.uuidString) }
-                            }
+                            },
+                            onEditNotes: { favoritesVM.editingNotes = $0 }
                         )
                     }
 

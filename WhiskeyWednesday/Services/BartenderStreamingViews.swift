@@ -1,287 +1,223 @@
 import SwiftUI
 
-// MARK: - Thinking Steps Panel
+// MARK: - Thinking Panel
 
-struct ThinkingStepsPanel: View {
-    let plan: String
-    let steps: [StepEvent]
-    let contextSummary: String
-    let isExpanded: Bool
-    let onToggle: () -> Void
-    
-    var completedCount: Int {
-        steps.filter { $0.isComplete }.count
+/// Shows each search as it runs, then folds up when the answer starts, as on the website.
+struct ThinkingPanel: View {
+    let steps: [ThinkingStep]
+    let isFinished: Bool
+    let note: String?
+    @State private var isExpanded: Bool
+
+    init(steps: [ThinkingStep], isFinished: Bool, note: String?) {
+        self.steps = steps
+        self.isFinished = isFinished
+        self.note = note
+        _isExpanded = State(initialValue: !isFinished)
     }
-    
-    var totalMatches: Int {
-        steps.compactMap { $0.count }.reduce(0, +)
+
+    private var summary: String {
+        if let note { return note }
+        let matches = steps.map(\.matches).reduce(0, +)
+        return isFinished && matches > 0 ? "\(matches) matches grounded" : ""
     }
-    
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // Header
-            Button(action: onToggle) {
-                HStack {
-                    Image(systemName: "brain.head.profile")
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) { isExpanded.toggle() }
+            } label: {
+                HStack(spacing: 8) {
+                    Text("🔬 Thinking")
+                        .font(.subheadline.weight(.semibold))
                         .foregroundColor(AppTheme.accent)
-                    
-                    Text("Thinking")
-                        .font(.headline)
-                        .foregroundColor(AppTheme.textPrimary)
-                    
-                    if !isExpanded && completedCount == steps.count {
-                        Text("\(totalMatches) matches grounded")
-                            .font(.caption)
-                            .foregroundColor(AppTheme.textSecondary)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(AppTheme.accent.opacity(0.2))
-                            .cornerRadius(8)
-                    }
-                    
+                    Text(summary)
+                        .font(.caption)
+                        .foregroundColor(AppTheme.textSecondary)
+                        .lineLimit(1)
                     Spacer()
-                    
                     Image(systemName: "chevron.down")
+                        .font(.caption)
                         .rotationEffect(.degrees(isExpanded ? 0 : -90))
                         .foregroundColor(AppTheme.textSecondary)
                 }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(AppTheme.accent.opacity(0.06))
+                .contentShape(Rectangle())
             }
-            .buttonStyle(PlainButtonStyle())
-            
+            .buttonStyle(.plain)
+
             if isExpanded {
-                // Plan text
-                if !plan.isEmpty {
-                    Text(plan)
-                        .font(.subheadline)
-                        .foregroundColor(AppTheme.textSecondary)
-                        .padding(.vertical, 8)
+                Rectangle().fill(AppTheme.border).frame(height: 1)
+                VStack(spacing: 2) {
+                    ForEach(steps) { ThinkingStepRow(step: $0) }
                 }
-                
-                // Steps
-                VStack(spacing: 8) {
-                    ForEach(steps) { step in
-                        ThinkingStepRow(step: step)
-                    }
-                }
-                
-                // Context summary
-                if !contextSummary.isEmpty {
-                    Text(contextSummary)
-                        .font(.caption)
-                        .foregroundColor(AppTheme.textSecondary)
-                        .italic()
-                        .padding(.top, 8)
-                }
+                .padding(.vertical, 6)
             }
         }
-        .padding()
         .background(AppTheme.cardBackground)
-        .cornerRadius(12)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(AppTheme.border, lineWidth: 1)
-        )
-        .animation(.easeInOut(duration: 0.3), value: isExpanded)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppTheme.border, lineWidth: 1))
+        .onChange(of: isFinished) { _, finished in
+            if finished {
+                withAnimation(.easeInOut(duration: 0.2)) { isExpanded = false }
+            }
+        }
     }
 }
 
-// MARK: - Thinking Step Row
-
-struct ThinkingStepRow: View {
-    let step: StepEvent
+private struct ThinkingStepRow: View {
+    let step: ThinkingStep
     @State private var isExpanded = false
-    
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Button(action: { withAnimation { isExpanded.toggle() } }) {
-                HStack(spacing: 12) {
-                    // Status icon
-                    if step.isComplete {
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundColor(.green)
-                    } else {
-                        ProgressView()
-                            .scaleEffect(0.7)
-                            .tint(AppTheme.accent)
-                    }
-                    
-                    // Title
-                    Text(step.title)
-                        .font(.subheadline)
+        VStack(alignment: .leading, spacing: 6) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.15)) { isExpanded.toggle() }
+            } label: {
+                HStack(spacing: 8) {
+                    Text(step.icon).frame(width: 20)
+                    status.frame(width: 16)
+                    Text(step.label)
                         .foregroundColor(AppTheme.textPrimary)
-                    
-                    Spacer()
-                    
-                    // Metadata
-                    Text(step.displayText)
-                        .font(.caption)
+                        .lineLimit(2)
+                    Spacer(minLength: 4)
+                    Text(step.summary)
+                        .font(.caption2.monospacedDigit())
                         .foregroundColor(AppTheme.textSecondary)
-                    
-                    // Expand chevron (only if preview available)
-                    if step.preview != nil && !step.preview!.isEmpty {
-                        Image(systemName: "chevron.down")
-                            .font(.caption)
-                            .rotationEffect(.degrees(isExpanded ? 0 : -90))
-                            .foregroundColor(AppTheme.textSecondary)
-                    }
+                        .fixedSize()
+                    Image(systemName: "chevron.right")
+                        .font(.caption2)
+                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                        .foregroundColor(AppTheme.textSecondary)
+                        .opacity(step.hits.isEmpty ? 0 : 1)
                 }
+                .font(.footnote)
+                .contentShape(Rectangle())
             }
-            .buttonStyle(PlainButtonStyle())
-            
-            // Preview hits (expandable)
-            if isExpanded, let preview = step.preview, !preview.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(preview.prefix(3)) { hit in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(hit.title)
-                                .font(.caption)
-                                .fontWeight(.semibold)
-                                .foregroundColor(AppTheme.textPrimary)
-                            
-                            Text(hit.snippet)
-                                .font(.caption2)
-                                .foregroundColor(AppTheme.textSecondary)
-                                .lineLimit(2)
-                        }
-                        .padding(8)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(AppTheme.background.opacity(0.5))
-                        .cornerRadius(6)
+            .buttonStyle(.plain)
+            .allowsHitTesting(!step.hits.isEmpty)
+
+            if isExpanded {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(Array(step.hits.enumerated()), id: \.offset) { _, hit in
+                        Text("\(Text(hit.name).foregroundColor(AppTheme.textPrimary)) \(Text(hit.meta.map { $0.isEmpty ? "" : "• \($0)" } ?? ""))")
                     }
                 }
+                .font(.caption)
+                .foregroundColor(AppTheme.textSecondary)
                 .padding(.leading, 28)
-                .transition(.opacity.combined(with: .move(edge: .top)))
+                .overlay(alignment: .leading) {
+                    Rectangle().fill(AppTheme.accent.opacity(0.25)).frame(width: 2).padding(.leading, 10)
+                }
             }
         }
-        .padding(.vertical, 6)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 5)
+    }
+
+    @ViewBuilder
+    private var status: some View {
+        switch step.status {
+        case .pending:
+            ProgressView()
+                .controlSize(.mini)
+                .tint(AppTheme.accent)
+                .accessibilityLabel("Working")
+        case .done:
+            Image(systemName: "checkmark")
+                .font(.caption.bold())
+                .foregroundColor(AppTheme.priceGreen)
+                .accessibilityLabel("Done")
+        case .error:
+            Image(systemName: "xmark")
+                .font(.caption.bold())
+                .foregroundColor(AppTheme.accentRed)
+                .accessibilityLabel("Failed")
+        }
     }
 }
 
 // MARK: - Sources Panel
 
 struct SourcesPanel: View {
-    let citations: [Citation]
-    let isExpanded: Bool
-    let onToggle: () -> Void
-    
-    var citationsByType: [String: [Citation]] {
-        Dictionary(grouping: citations, by: { $0.type.uppercased() })
-    }
-    
+    let sources: BartenderSources
+    @State private var isExpanded = false
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // Header
-            Button(action: onToggle) {
+        VStack(alignment: .leading, spacing: 10) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) { isExpanded.toggle() }
+            } label: {
                 HStack {
-                    Image(systemName: "doc.text.magnifyingglass")
-                        .foregroundColor(AppTheme.accent)
-                    
-                    Text("Sources (\(citations.count))")
-                        .font(.headline)
-                        .foregroundColor(AppTheme.textPrimary)
-                    
+                    Text("🔗 Sources (\(sources.count))")
+                        .font(.footnote.weight(.semibold))
                     Spacer()
-                    
                     Image(systemName: "chevron.down")
+                        .font(.caption)
                         .rotationEffect(.degrees(isExpanded ? 0 : -90))
-                        .foregroundColor(AppTheme.textSecondary)
                 }
+                .foregroundColor(AppTheme.accent)
+                .contentShape(Rectangle())
             }
-            .buttonStyle(PlainButtonStyle())
-            
+            .buttonStyle(.plain)
+
             if isExpanded {
-                VStack(spacing: 16) {
-                    ForEach(citationsByType.keys.sorted(), id: \.self) { type in
-                        if let typeCitations = citationsByType[type] {
-                            VStack(alignment: .leading, spacing: 8) {
-                                // Type header
-                                HStack {
-                                    Text(typeCitations.first?.emoji ?? "📄")
-                                    Text(type.capitalized)
-                                        .font(.subheadline)
-                                        .fontWeight(.semibold)
-                                        .foregroundColor(AppTheme.textPrimary)
-                                    Spacer()
-                                    Text("\(typeCitations.count)")
-                                        .font(.caption)
-                                        .foregroundColor(AppTheme.textSecondary)
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 2)
-                                        .background(AppTheme.accent.opacity(0.2))
-                                        .cornerRadius(4)
-                                }
-                                
-                                // Citations
-                                ForEach(typeCitations) { citation in
-                                    CitationRow(citation: citation)
-                                }
-                            }
+                group("Cocktails", sources.cocktails) { row("🍸", $0.name, details: [$0.glass]) }
+                group("Distilleries", sources.distilleries) {
+                    row("🏭", $0.name, link: $0.wikipediaUrl, details: [$0.country, $0.region, $0.founded?.displayText])
+                }
+                group("Reference", sources.trivia) { row("📚", $0.title, link: $0.url, details: [$0.category]) }
+                group("Reviews", sources.reviews) { review in
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        row("🍽", review.name)
+                        if let price = review.price?.displayText, !price.isEmpty {
+                            Text((review.currency ?? "") + price).foregroundColor(AppTheme.priceGreen)
+                        }
+                        if let points = review.reviewPoint?.displayText, !points.isEmpty {
+                            Text(points).foregroundColor(AppTheme.accent)
                         }
                     }
                 }
             }
         }
-        .padding()
-        .background(AppTheme.cardBackground)
-        .cornerRadius(12)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(AppTheme.border, lineWidth: 1)
-        )
-        .animation(.easeInOut(duration: 0.3), value: isExpanded)
+        .font(.caption)
+        .padding(12)
+        .background(AppTheme.background.opacity(0.5))
+        .cornerRadius(10)
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(AppTheme.border, lineWidth: 1))
     }
-}
 
-// MARK: - Citation Row
-
-struct CitationRow: View {
-    let citation: Citation
-    
-    var body: some View {
-        HStack(spacing: 8) {
-            Text(citation.emoji)
-                .font(.caption)
-            
-            Text(citation.name)
-                .font(.caption)
-                .foregroundColor(AppTheme.textPrimary)
-            
-            Spacer()
-            
-            if let url = citation.url {
-                Link(destination: URL(string: url)!) {
-                    Image(systemName: "arrow.up.forward.square")
-                        .font(.caption)
-                        .foregroundColor(AppTheme.accent)
-                }
+    @ViewBuilder
+    private func group<Item, Row: View>(
+        _ title: String, _ items: [Item]?, @ViewBuilder row: @escaping (Item) -> Row
+    ) -> some View {
+        if let items, !items.isEmpty {
+            VStack(alignment: .leading, spacing: 5) {
+                Text(title.uppercased())
+                    .font(.caption2)
+                    .foregroundColor(AppTheme.textSecondary)
+                ForEach(Array(items.enumerated()), id: \.offset) { _, item in row(item) }
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(AppTheme.background.opacity(0.5))
-        .cornerRadius(6)
     }
-}
 
-// MARK: - Inline Citation View
-
-struct InlineCitationView: View {
-    let citation: Citation
-    
-    var body: some View {
-        HStack(spacing: 4) {
-            Text(citation.emoji)
-                .font(.caption2)
-            
-            Text("\(citation.type.uppercased()): \(citation.name)")
-                .font(.caption2)
-                .fontWeight(.medium)
+    private func row(_ icon: String, _ name: String?, link: String? = nil, details: [String?] = []) -> some View {
+        let details = details.compactMap { $0 }.filter { !$0.isEmpty }.map { "· \($0)" }.joined(separator: " ")
+        let url = link.flatMap(URL.init(string:)).flatMap { $0.scheme == "https" ? $0 : nil }
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(icon)
+            if let url {
+                Link(name ?? "", destination: url).foregroundColor(AppTheme.linkBlue)
+            } else {
+                Text(name ?? "").foregroundColor(AppTheme.textPrimary)
+            }
+            if !details.isEmpty {
+                Text(details).foregroundColor(AppTheme.textSecondary)
+            }
         }
-        .foregroundColor(.white)
-        .padding(.horizontal, 6)
-        .padding(.vertical, 3)
-        .background(AppTheme.accent)
-        .cornerRadius(4)
+        .multilineTextAlignment(.leading)
     }
 }
 
@@ -405,173 +341,4 @@ struct DropletParticle: Identifiable {
     let id: UUID
     var offset: CGSize
     var opacity: Double
-}
-
-// MARK: - Enhanced Chat Bubble with Citations
-
-struct StreamingChatBubbleView: View {
-    let text: String
-    let citations: [Citation]
-    let isComplete: Bool
-    
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            // Parse text and insert citation chips
-            AttributedTextWithCitations(text: text, citations: citations)
-                .font(.body)
-                .foregroundColor(AppTheme.textPrimary)
-            
-            if !isComplete {
-                HStack(spacing: 4) {
-                    ProgressView()
-                        .scaleEffect(0.5)
-                    Text("Streaming...")
-                        .font(.caption2)
-                        .foregroundColor(AppTheme.textSecondary)
-                }
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppTheme.cardBackground)
-        .cornerRadius(16)
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(AppTheme.border, lineWidth: 1)
-        )
-    }
-}
-
-// MARK: - Attributed Text with Citations Parser
-
-struct AttributedTextWithCitations: View {
-    let text: String
-    let citations: [Citation]
-    
-    var body: some View {
-        let parts = parseCitations(from: text)
-        
-        FlowLayout(spacing: 4) {
-            ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
-                switch part {
-                case .text(let string):
-                    Text(string)
-                        .foregroundColor(AppTheme.textPrimary)
-                case .citation(let citation):
-                    InlineCitationView(citation: citation)
-                }
-            }
-        }
-    }
-    
-    enum TextPart {
-        case text(String)
-        case citation(Citation)
-    }
-    
-    private func parseCitations(from text: String) -> [TextPart] {
-        var parts: [TextPart] = []
-        var currentText = text
-        
-        // Regex pattern for [TYPE: Name]
-        let pattern = #"\[([A-Z]+):\s*([^\]]+)\]"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else {
-            return [.text(text)]
-        }
-        
-        let matches = regex.matches(in: currentText, range: NSRange(currentText.startIndex..., in: currentText))
-        
-        var lastEndIndex = currentText.startIndex
-        
-        for match in matches {
-            // Text before citation
-            if let textRange = Range(match.range, in: currentText) {
-                let beforeText = String(currentText[lastEndIndex..<textRange.lowerBound])
-                if !beforeText.isEmpty {
-                    parts.append(.text(beforeText))
-                }
-                
-                // Extract type and name
-                if let typeRange = Range(match.range(at: 1), in: currentText),
-                   let nameRange = Range(match.range(at: 2), in: currentText) {
-                    let type = String(currentText[typeRange])
-                    let name = String(currentText[nameRange])
-                    
-                    // Find matching citation
-                    if let citation = citations.first(where: { $0.type.uppercased() == type && $0.name == name }) {
-                        parts.append(.citation(citation))
-                    } else {
-                        // Fallback: create citation from parsed data
-                        let fallbackCitation = Citation(id: UUID().uuidString, type: type, name: name, url: nil)
-                        parts.append(.citation(fallbackCitation))
-                    }
-                }
-                
-                lastEndIndex = textRange.upperBound
-            }
-        }
-        
-        // Remaining text
-        let remainingText = String(currentText[lastEndIndex...])
-        if !remainingText.isEmpty {
-            parts.append(.text(remainingText))
-        }
-        
-        return parts.isEmpty ? [.text(text)] : parts
-    }
-}
-
-// MARK: - Flow Layout for Inline Citations
-
-struct FlowLayout: Layout {
-    var spacing: CGFloat = 8
-    
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let result = FlowResult(
-            in: proposal.replacingUnspecifiedDimensions().width,
-            subviews: subviews,
-            spacing: spacing
-        )
-        return result.size
-    }
-    
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let result = FlowResult(
-            in: bounds.width,
-            subviews: subviews,
-            spacing: spacing
-        )
-        for (index, subview) in subviews.enumerated() {
-            subview.place(at: CGPoint(x: bounds.minX + result.positions[index].x, y: bounds.minY + result.positions[index].y), proposal: .unspecified)
-        }
-    }
-    
-    struct FlowResult {
-        var size: CGSize = .zero
-        var positions: [CGPoint] = []
-        
-        init(in maxWidth: CGFloat, subviews: Subviews, spacing: CGFloat) {
-            var currentX: CGFloat = 0
-            var currentY: CGFloat = 0
-            var lineHeight: CGFloat = 0
-            
-            for subview in subviews {
-                let size = subview.sizeThatFits(.unspecified)
-                
-                if currentX + size.width > maxWidth && currentX > 0 {
-                    // New line
-                    currentX = 0
-                    currentY += lineHeight + spacing
-                    lineHeight = 0
-                }
-                
-                positions.append(CGPoint(x: currentX, y: currentY))
-                currentX += size.width + spacing
-                lineHeight = max(lineHeight, size.height)
-            }
-            
-            self.size = CGSize(width: maxWidth, height: currentY + lineHeight)
-        }
-    }
 }

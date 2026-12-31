@@ -16,8 +16,9 @@ A native iOS app for searching and browsing scotch whiskey reviews, powered by w
 - **Browse** -- Alphabetical list of all scotches with filtering; detail view shows every review and price
 - **Standards** -- Reference-standard whiskeys by category, with their reviews
 - **Favorites** -- Saved to your whiskeyweds.com account, so they match on the web
+- **Tasting notes** -- Write your own notes (up to 2,000 characters) on any favorite; they are shared with the website
 - **Profile** -- Sign-in, About, and admin screens that need a passcode
-- **Bartender** -- Streaming (SSE) chat assistant backed by `whiskeyweds.com`
+- **Bartender** -- Streaming (SSE) chat assistant backed by `whiskeyweds.com`, with a live Thinking panel, citations and sources
 - **Dark Theme** -- Matches the Whiskey World web app aesthetic
 
 ## Tech Stack

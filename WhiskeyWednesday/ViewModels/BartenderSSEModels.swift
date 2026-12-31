@@ -1,203 +1,168 @@
 import Foundation
 
-// MARK: - SSE Event Models
+// MARK: - Events from the website's Bartender
 
-/// Represents a Server-Sent Event from the bartender chat endpoint
-enum BartenderSSEEvent: Codable {
-    case plan(String)
-    case step(StepEvent)
-    case context(ContextEvent)
-    case sources(SourcesEvent)
-    case generating
+enum BartenderEvent {
+    case plan([ThinkingStep])
+    case step(BartenderStepUpdate)
+    case sources(BartenderSources)
     case delta(String)
+    case error(String)
     case done
-    
-    enum CodingKeys: String, CodingKey {
-        case type
-        case content
-        case number
-        case title
-        case count
-        case elapsed_ms
-        case preview
-        case context_summary
-        case citations
-        case text
-    }
-    
-    init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        let type = try container.decode(String.self, forKey: .type)
-        
+
+    /// Reads one event. Unknown kinds and unreadable data are skipped, as on the website.
+    init?(type: String, json: String) {
+        let data = Data(json.utf8)
+        let decoder = JSONDecoder()
         switch type {
         case "plan":
-            let content = try container.decode(String.self, forKey: .content)
-            self = .plan(content)
-            
+            struct Plan: Decodable {
+                struct Step: Decodable { let id: String; let label: String }
+                let steps: [Step]
+            }
+            guard let plan = try? decoder.decode(Plan.self, from: data) else { return nil }
+            self = .plan(plan.steps.map { ThinkingStep(id: $0.id, label: $0.label) })
         case "step":
-            let number = try container.decode(Int.self, forKey: .number)
-            let title = try container.decode(String.self, forKey: .title)
-            let count = try container.decodeIfPresent(Int.self, forKey: .count)
-            let elapsedMs = try container.decodeIfPresent(Int.self, forKey: .elapsed_ms)
-            let preview = try container.decodeIfPresent([PreviewHit].self, forKey: .preview)
-            self = .step(StepEvent(number: number, title: title, count: count, elapsedMs: elapsedMs, preview: preview))
-            
-        case "context":
-            let summary = try container.decode(String.self, forKey: .context_summary)
-            self = .context(ContextEvent(summary: summary))
-            
+            guard let step = try? decoder.decode(BartenderStepUpdate.self, from: data) else { return nil }
+            self = .step(step)
         case "sources":
-            let citations = try container.decode([Citation].self, forKey: .citations)
-            self = .sources(SourcesEvent(citations: citations))
-            
-        case "generating":
-            self = .generating
-            
+            guard let sources = try? decoder.decode(BartenderSources.self, from: data) else { return nil }
+            self = .sources(sources)
         case "delta":
-            let text = try container.decode(String.self, forKey: .text)
-            self = .delta(text)
-            
+            struct Delta: Decodable { let text: String }
+            guard let delta = try? decoder.decode(Delta.self, from: data) else { return nil }
+            self = .delta(delta.text)
+        case "error":
+            let error = (try? decoder.decode(APIErrorReply.self, from: data))?.error
+            self = .error(error ?? "unknown error")
         case "done":
             self = .done
-            
         default:
-            throw DecodingError.dataCorruptedError(
-                forKey: .type,
-                in: container,
-                debugDescription: "Unknown event type: \(type)"
-            )
-        }
-    }
-    
-    func encode(to encoder: Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        
-        switch self {
-        case .plan(let content):
-            try container.encode("plan", forKey: .type)
-            try container.encode(content, forKey: .content)
-            
-        case .step(let step):
-            try container.encode("step", forKey: .type)
-            try container.encode(step.number, forKey: .number)
-            try container.encode(step.title, forKey: .title)
-            if let count = step.count {
-                try container.encode(count, forKey: .count)
-            }
-            if let elapsed = step.elapsedMs {
-                try container.encode(elapsed, forKey: .elapsed_ms)
-            }
-            if let preview = step.preview {
-                try container.encode(preview, forKey: .preview)
-            }
-            
-        case .context(let ctx):
-            try container.encode("context", forKey: .type)
-            try container.encode(ctx.summary, forKey: .context_summary)
-            
-        case .sources(let src):
-            try container.encode("sources", forKey: .type)
-            try container.encode(src.citations, forKey: .citations)
-            
-        case .generating:
-            try container.encode("generating", forKey: .type)
-            
-        case .delta(let text):
-            try container.encode("delta", forKey: .type)
-            try container.encode(text, forKey: .text)
-            
-        case .done:
-            try container.encode("done", forKey: .type)
+            return nil
         }
     }
 }
 
-/// Individual retrieval step event
-struct StepEvent: Codable, Identifiable {
-    let id = UUID()
-    let number: Int
-    let title: String
-    let count: Int?
-    let elapsedMs: Int?
-    let preview: [PreviewHit]?
-    
-    var isComplete: Bool {
-        count != nil && elapsedMs != nil
+struct BartenderStepUpdate: Decodable {
+    struct Hit: Decodable, Equatable {
+        let name: String
+        let meta: String?
     }
-    
-    var displayText: String {
-        if let count = count, let elapsed = elapsedMs {
-            return "(\(count) matches · \(elapsed)ms)"
-        }
-        return "Loading..."
-    }
-    
-    enum CodingKeys: String, CodingKey {
-        case number, title, count
-        case elapsedMs = "elapsed_ms"
-        case preview
-    }
-}
 
-/// Preview of a single hit from retrieval
-struct PreviewHit: Codable, Identifiable {
-    let id = UUID()
-    let title: String
-    let snippet: String
-    
-    enum CodingKeys: String, CodingKey {
-        case title, snippet
-    }
-}
-
-/// Context summary event
-struct ContextEvent: Codable {
-    let summary: String
-}
-
-/// Sources with citations
-struct SourcesEvent: Codable {
-    let citations: [Citation]
-}
-
-/// Individual citation/source
-struct Citation: Codable, Identifiable, Hashable {
     let id: String
-    let type: String  // "DISTILLERY", "REVIEW", "COCKTAIL", "TRIVIA"
-    let name: String
-    let url: String?
-    
-    var emoji: String {
-        switch type.uppercased() {
-        case "DISTILLERY": return "🏭"
-        case "REVIEW": return "⭐"
-        case "COCKTAIL": return "🍸"
-        case "TRIVIA": return "📚"
-        default: return "📄"
+    let status: String
+    let count: Int?
+    let chars: Int?
+    let elapsedMs: Int?
+    let preview: [Hit]?
+
+    enum CodingKeys: String, CodingKey {
+        case id, status, count, chars, preview
+        case elapsedMs = "elapsed_ms"
+    }
+
+    /// Such as "4 matches · 0.14s"
+    var summary: String {
+        var parts: [String] = []
+        if let count, id != "generating" {
+            parts.append("\(count) \(id == "context" ? "hits" : "matches")")
         }
-    }
-    
-    var displayType: String {
-        type.capitalized
-    }
-    
-    func hash(into hasher: inout Hasher) {
-        hasher.combine(id)
-    }
-    
-    static func == (lhs: Citation, rhs: Citation) -> Bool {
-        lhs.id == rhs.id
+        if let chars, chars > 0, id == "context" {
+            parts.append(String(format: "%.1fk chars", Double(chars) / 1000))
+        }
+        if let elapsedMs {
+            parts.append(String(format: "%.2fs", Double(elapsedMs) / 1000))
+        }
+        return parts.joined(separator: " · ")
     }
 }
 
-// MARK: - SSE Request/Response
+/// One line of the Thinking panel
+struct ThinkingStep: Identifiable, Equatable {
+    enum Status { case pending, done, error }
 
-/// Request body for bartender chat
-struct BartenderChatRequest: Codable {
+    let id: String
+    let label: String
+    var status = Status.pending
+    var summary = ""
+    var matches = 0
+    var hits: [BartenderStepUpdate.Hit] = []
+
+    var icon: String {
+        switch id {
+        case "cocktails": return "🍸"
+        case "distilleries": return "🏭"
+        case "trivia": return "📖"
+        case "reviews": return "📜"
+        case "context": return "🧩"
+        case "generating": return "🧠"
+        default: return "•"
+        }
+    }
+
+    mutating func apply(_ update: BartenderStepUpdate) {
+        switch update.status {
+        case "done": status = .done
+        case "error": status = .error
+        default: status = .pending
+        }
+        summary = update.summary
+        hits = update.preview ?? []
+        matches = ["context", "generating"].contains(id) ? 0 : update.count ?? 0
+    }
+}
+
+struct BartenderSources: Decodable, Equatable {
+    struct Cocktail: Decodable, Equatable {
+        let name: String?
+        let glass: String?
+    }
+    struct Distillery: Decodable, Equatable {
+        let name: String?
+        let country: String?
+        let region: String?
+        let founded: AnyCodableValue?
+        let wikipediaUrl: String?
+
+        enum CodingKeys: String, CodingKey {
+            case name, country, region, founded
+            case wikipediaUrl = "wikipedia_url"
+        }
+    }
+    struct Trivia: Decodable, Equatable {
+        let title: String?
+        let category: String?
+        let url: String?
+    }
+    struct Review: Decodable, Equatable {
+        let name: String?
+        let price: AnyCodableValue?
+        let currency: String?
+        let reviewPoint: AnyCodableValue?
+
+        enum CodingKeys: String, CodingKey {
+            case name, price, currency
+            case reviewPoint = "review_point"
+        }
+    }
+
+    let cocktails: [Cocktail]?
+    let distilleries: [Distillery]?
+    let trivia: [Trivia]?
+    let reviews: [Review]?
+
+    var count: Int {
+        (cocktails?.count ?? 0) + (distilleries?.count ?? 0) + (trivia?.count ?? 0) + (reviews?.count ?? 0)
+    }
+}
+
+// MARK: - Request
+
+struct BartenderChatRequest: Encodable {
     let message: String
-    let history: [ChatHistoryItem]?
-    
-    struct ChatHistoryItem: Codable {
+    let history: [ChatHistoryItem]
+
+    struct ChatHistoryItem: Encodable {
         let role: String
         let content: String
     }

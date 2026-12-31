@@ -35,10 +35,11 @@ struct BartenderView: View {
                     
                     ScrollViewReader { proxy in
                         ScrollView {
-                            LazyVStack(spacing: 16) {
+                            VStack(spacing: 16) {
                                 ForEach(viewModel.messages) { message in
                                     ChatBubbleView(
                                         message: message,
+                                        isAnswering: viewModel.isLoading && message.id == viewModel.messages.last?.id,
                                         onFavoriteTap: { suggestion in
                                             toggleFavorite(suggestion)
                                         }
@@ -46,69 +47,20 @@ struct BartenderView: View {
                                     .id(message.id)
                                 }
                                 
-                                // Live streaming view
-                                if viewModel.isStreaming {
-                                    VStack(alignment: .leading, spacing: 12) {
-                                        // Thinking steps panel
-                                        if viewModel.showThinkingPanel {
-                                            ThinkingStepsPanel(
-                                                plan: viewModel.currentPlan,
-                                                steps: viewModel.currentThinkingSteps,
-                                                contextSummary: viewModel.contextSummary,
-                                                isExpanded: viewModel.thinkingPanelExpanded,
-                                                onToggle: viewModel.toggleThinkingPanel
-                                            )
-                                        }
-                                        
-                                        // Streaming response
-                                        if !viewModel.streamingText.isEmpty {
-                                            StreamingChatBubbleView(
-                                                text: viewModel.streamingText,
-                                                citations: viewModel.currentSources,
-                                                isComplete: false
-                                            )
-                                        }
-                                        
-                                        // Sources panel
-                                        if !viewModel.currentSources.isEmpty {
-                                            SourcesPanel(
-                                                citations: viewModel.currentSources,
-                                                isExpanded: viewModel.sourcesPanelExpanded,
-                                                onToggle: viewModel.toggleSourcesPanel
-                                            )
-                                        }
-                                    }
-                                    .padding(.horizontal)
-                                }
-                                
-                                // Loading indicator (before streaming starts)
-                                if viewModel.isLoading && !viewModel.isStreaming {
-                                    HStack(spacing: 12) {
-                                        AnimatedCocktailShaker()
-                                            .frame(height: 40)
-                                        Text("Rusty is thinking...")
-                                            .font(.caption)
-                                            .foregroundColor(AppTheme.textSecondary)
-                                    }
-                                    .padding()
-                                }
+                                Color.clear.frame(height: 1).id("bottom")
                             }
                             .padding()
                         }
-                        .onChange(of: viewModel.messages.count) { _, _ in
-                            if let lastMessage = viewModel.messages.last {
-                                withAnimation {
-                                    proxy.scrollTo(lastMessage.id, anchor: .bottom)
-                                }
+                        .onChange(of: viewModel.messages) { old, new in
+                            if old.count != new.count {
+                                withAnimation { proxy.scrollTo("bottom", anchor: .bottom) }
+                            } else if viewModel.isLoading {
+                                proxy.scrollTo("bottom", anchor: .bottom)
                             }
                         }
-                        .onChange(of: viewModel.streamingText) { _, _ in
-                            // Auto-scroll during streaming
-                            if viewModel.isStreaming {
-                                withAnimation {
-                                    proxy.scrollTo("streaming-anchor", anchor: .bottom)
-                                }
-                            }
+                        .onChange(of: viewModel.isLoading) { _, isLoading in
+                            // The sources appear once the answer is finished
+                            if !isLoading { withAnimation { proxy.scrollTo("bottom", anchor: .bottom) } }
                         }
                     }
                     
@@ -127,9 +79,6 @@ struct BartenderView: View {
                         }
                     )
                     .focused($isInputFocused)
-                    
-                    // Invisible anchor for auto-scroll
-                    Color.clear.frame(height: 1).id("streaming-anchor")
                 }
             }
             .navigationTitle("Rusty the Bartender")
@@ -168,6 +117,7 @@ struct BartenderView: View {
 
 private struct ChatBubbleView: View {
     let message: ChatMessage
+    let isAnswering: Bool
     let onFavoriteTap: (WhiskeySuggestion) -> Void
     
     var body: some View {
@@ -177,22 +127,45 @@ private struct ChatBubbleView: View {
             }
             
             VStack(alignment: message.isUser ? .trailing : .leading, spacing: 8) {
-                Text(message.text)
-                    .font(.body)
-                    .foregroundColor(message.isUser ? .white : AppTheme.textPrimary)
+                if !message.thinking.isEmpty {
+                    ThinkingPanel(
+                        steps: message.thinking,
+                        isFinished: message.isThinkingFinished,
+                        note: message.thinkingNote
+                    )
+                }
+
+                if message.isUser {
+                    Text(message.text)
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                        .background(AppTheme.accentGradient)
+                        .cornerRadius(16)
+                } else if !message.text.isEmpty {
+                    VStack(alignment: .leading, spacing: 12) {
+                        BartenderText(text: message.text)
+                        if let sources = message.sources, sources.count > 0, !isAnswering {
+                            SourcesPanel(sources: sources)
+                        }
+                    }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
-                    .background(
-                        message.isUser
-                            ? AnyShapeStyle(AppTheme.accentGradient)
-                            : AnyShapeStyle(AppTheme.cardBackground)
-                    )
+                    .background(AppTheme.cardBackground)
                     .cornerRadius(16)
                     .overlay(
-                        message.isUser ? nil :
                         RoundedRectangle(cornerRadius: 16)
                             .stroke(AppTheme.border, lineWidth: 1)
                     )
+                } else if message.thinking.isEmpty {
+                    HStack(spacing: 12) {
+                        AnimatedCocktailShaker()
+                            .frame(width: 60, height: 80)
+                        Text("Rusty is thinking...")
+                            .font(.caption)
+                            .foregroundColor(AppTheme.textSecondary)
+                    }
+                }
                 
                 if let suggestions = message.suggestions, !suggestions.isEmpty {
                     VStack(spacing: 12) {
@@ -211,7 +184,7 @@ private struct ChatBubbleView: View {
             }
             
             if !message.isUser {
-                Spacer(minLength: 60)
+                Spacer(minLength: 16)
             }
         }
     }
@@ -686,6 +659,10 @@ struct ContentView: View {
         .sheet(isPresented: $showBartender) {
             BartenderView()
                 .environmentObject(authManager)
+                .environmentObject(favoritesVM)
+        }
+        .sheet(item: $favoritesVM.editingNotes) { favorite in
+            TastingNotesEditor(favorite: favorite)
                 .environmentObject(favoritesVM)
         }
         .alert(

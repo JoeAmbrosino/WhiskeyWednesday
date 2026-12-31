@@ -9,7 +9,7 @@ struct FavoriteScotch: Identifiable {
     var category: String?
     var dateAdded: Date
     var userUUID: String
-    /// Written on the website, and deleted along with the favorite.
+    /// Shared with the website, and deleted along with the favorite.
     var tastingNotes: String?
 
     var id: String { "\(userUUID)_\(scotchId)" }

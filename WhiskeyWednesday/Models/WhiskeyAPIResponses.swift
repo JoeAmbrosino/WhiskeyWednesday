@@ -104,6 +104,14 @@ struct APIFavorite: Decodable {
     }
 }
 
+struct APISavedNotes: Decodable {
+    let tastingNotes: String
+
+    enum CodingKeys: String, CodingKey {
+        case tastingNotes = "tasting_notes"
+    }
+}
+
 struct APIFeatured: Decodable {
     let id: String
     let scotchName: String
@@ -201,5 +209,13 @@ enum AnyCodableValue: Codable, Hashable {
         case .int(let i): return String(i)
         case .double(let d): return String(d)
         }
+    }
+}
+
+extension AnyCodableValue {
+    /// Whole numbers without decimals, so 2003 rather than 2003.0
+    var displayText: String {
+        guard let number = Double(stringValue), let whole = Int(exactly: number) else { return stringValue }
+        return String(whole)
     }
 }

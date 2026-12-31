@@ -9,11 +9,18 @@ struct BartenderResponse {
 
 struct ChatMessage: Identifiable, Equatable {
     let id: UUID
-    let text: String
+    var text: String
     let isUser: Bool
     let timestamp: Date
-    let suggestions: [WhiskeySuggestion]?
-    
+    var suggestions: [WhiskeySuggestion]?
+    /// How the Bartender found this answer
+    var thinking: [ThinkingStep] = []
+    var thinkingNote: String?
+    var isThinkingFinished = false
+    var sources: BartenderSources?
+    /// Part of the conversation, unlike the welcome and error messages
+    var isConversation = false
+
     init(id: UUID = UUID(), text: String, isUser: Bool, timestamp: Date = Date(), suggestions: [WhiskeySuggestion]? = nil) {
         self.id = id
         self.text = text
@@ -167,6 +174,14 @@ final class WhiskeyAPIClient: Sendable {
         let _: APIErrorReply = try await send("DELETE", ["favorites", userUUID, scotchId])
     }
 
+    /// Saves the note on a favorite and returns it as stored. Blank clears it.
+    func saveNotes(_ notes: String, userUUID: String, scotchId: String) async throws -> String {
+        let reply: APISavedNotes = try await send(
+            "PUT", ["favorites", userUUID, scotchId, "notes"], body: ["notes": notes]
+        )
+        return reply.tastingNotes
+    }
+
     /// Copies favorites, with their notes, to another account. The originals stay,
     /// and notes already on the other account are never replaced.
     func copyFavorites(from oldUUID: String, to newUUID: String) async throws {
@@ -179,9 +194,7 @@ final class WhiskeyAPIClient: Sendable {
                 try await addFavorite(favorite, userUUID: newUUID)
             }
             if favorite.hasNotes, !withNotes.contains(favorite.scotchId), let notes = favorite.tastingNotes {
-                let _: APIErrorReply = try await send(
-                    "PUT", ["favorites", newUUID, favorite.scotchId, "notes"], body: ["notes": notes]
-                )
+                _ = try await saveNotes(notes, userUUID: newUUID, scotchId: favorite.scotchId)
             }
         }
     }
@@ -364,224 +377,132 @@ final class BartenderViewModel: ObservableObject {
     @Published var messages: [ChatMessage] = []
     @Published var currentInput: String = ""
     @Published var isLoading: Bool = false
-    @Published var isStreaming: Bool = false
-    @Published var errorMessage: String?
-    
-    // SSE streaming state
-    @Published var currentThinkingSteps: [StepEvent] = []
-    @Published var currentSources: [Citation] = []
-    @Published var streamingText: String = ""
-    @Published var showThinkingPanel: Bool = false
-    @Published var thinkingPanelExpanded: Bool = true
-    @Published var sourcesPanelExpanded: Bool = false
-    @Published var currentPlan: String = ""
-    @Published var contextSummary: String = ""
-    
-    private let client = WhiskeyAPIClient.shared
-    private let sseClient = SSEClient()
-    
-    init() {
+
+    private let client: WhiskeyAPIClient
+    private let sseClient: SSEClient
+    private var answering: Task<Void, Never>?
+
+    init(client: WhiskeyAPIClient = .shared, sseClient: SSEClient = SSEClient()) {
+        self.client = client
+        self.sseClient = sseClient
         addWelcomeMessage()
     }
-    
+
     private func addWelcomeMessage() {
-        let welcomeText = """
+        messages.append(ChatMessage(text: """
         👋 Hi! I'm Rusty, your whiskey bartender.
-        
+
         I can help you find the perfect whiskey based on:
-        • Flavor profile (smoky, sweet, spicy, smooth)
-        • Price range
-        • Whiskey type (bourbon, scotch, rye, etc.)
-        • Experience level
-        • Occasion (gift, personal, celebration)
-        
+        - Flavor profile (smoky, sweet, spicy, smooth)
+        - Price range
+        - Whiskey type (bourbon, scotch, rye, etc.)
+        - Experience level
+        - Occasion (gift, personal, celebration)
+
         What are you looking for today?
-        """
-        
-        let welcome = ChatMessage(
-            text: welcomeText,
-            isUser: false,
-            suggestions: nil
-        )
-        messages.append(welcome)
+        """, isUser: false))
     }
-    
+
     func sendMessage(_ text: String? = nil) {
-        print("🚀 SENDMESSAGE CALLED - NEW CODE IS RUNNING!")
-        let messageText = text ?? currentInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        
-        guard !messageText.isEmpty else { return }
-        
-        let userMessage = ChatMessage(
-            text: messageText,
-            isUser: true
-        )
-        messages.append(userMessage)
-        
+        let question = (text ?? currentInput).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !question.isEmpty, !isLoading else { return }
         currentInput = ""
-        
-        Task {
-            await streamBartenderResponse(for: messageText)
-        }
-    }
-    
-    private func streamBartenderResponse(for userMessage: String) async {
         isLoading = true
-        isStreaming = true
-        errorMessage = nil
-        
-        // Reset streaming state
-        currentThinkingSteps = []
-        currentSources = []
-        streamingText = ""
-        showThinkingPanel = false
-        thinkingPanelExpanded = true
-        sourcesPanelExpanded = false
-        currentPlan = ""
-        contextSummary = ""
-        
+        answering = Task { await answer(question) }
+    }
+
+    func answer(_ question: String) async {
+        let history = messages.filter(\.isConversation).suffix(10).map {
+            BartenderChatRequest.ChatHistoryItem(role: $0.isUser ? "user" : "assistant", content: $0.text)
+        }
+        let asked = ChatMessage(text: question, isUser: true)
+        let reply = ChatMessage(text: "", isUser: false)
+        messages += [asked, reply]
+        isLoading = true
+
         do {
-            // Build request body
-            let history = messages.suffix(10).compactMap { msg -> BartenderChatRequest.ChatHistoryItem? in
-                BartenderChatRequest.ChatHistoryItem(
-                    role: msg.isUser ? "user" : "assistant",
-                    content: msg.text
-                )
-            }
-            
-            let requestBody = BartenderChatRequest(message: userMessage, history: Array(history))
-            let jsonData = try JSONEncoder().encode(requestBody)
-            
             guard let url = URL(string: "\(WhiskeyAPIClient.baseURL)/bartender/chat") else {
                 throw WhiskeyAPIError.invalidURL
             }
-            
-            print("🔵 Connecting to bartender SSE at \(url.absoluteString)")
-            
-            // Connect to SSE stream
-            try await sseClient.connect(url: url, method: "POST", body: jsonData) { [weak self] event in
-                Task { @MainActor in
-                    print("📥 Received SSE event: \(event)")
-                    self?.handleSSEEvent(event)
+            let body = try JSONEncoder().encode(BartenderChatRequest(message: question, history: history))
+            var failed = false
+            try await sseClient.stream(url: url, body: body) { [weak self] event in
+                guard !Task.isCancelled else { return }
+                if case .error = event { failed = true }
+                self?.update(reply.id) { $0.apply(event) }
+            }
+            guard !Task.isCancelled else { return }
+
+            if messages.first(where: { $0.id == reply.id })?.text.isEmpty == true {
+                // The website had no answer, so suggest whiskeys from a search instead
+                let found = try await client.bartenderChat(userMessage: question, conversationHistory: messages)
+                guard !Task.isCancelled else { return }
+                update(reply.id) {
+                    $0.text = found.message
+                    $0.suggestions = found.suggestions
                 }
             }
-            
-            print("✅ SSE stream completed. Final text length: \(streamingText.count)")
-            
-            // Stream completed - add final message (only if we got content)
-            if !streamingText.isEmpty {
-                let finalMessage = ChatMessage(
-                    text: streamingText,
-                    isUser: false,
-                    suggestions: nil
-                )
-                messages.append(finalMessage)
-            } else {
-                print("⚠️ No streaming text received from SSE")
-                // Fallback to old chat method if SSE didn't work
-                let response = try await client.bartenderChat(
-                    userMessage: userMessage,
-                    conversationHistory: messages
-                )
-                
-                let aiMessage = ChatMessage(
-                    text: response.message,
-                    isUser: false,
-                    suggestions: response.suggestions
-                )
-                messages.append(aiMessage)
+            if !failed {
+                for id in [asked.id, reply.id] { update(id) { $0.isConversation = true } }
             }
-            
         } catch {
-            print("❌ SSE Error: \(error)")
-            errorMessage = "Sorry, I couldn't process that. Please try again."
-            
-            let errorMsg = ChatMessage(
-                text: "Sorry, I encountered an error: \(error.localizedDescription)",
-                isUser: false
-            )
-            messages.append(errorMsg)
-        }
-        
-        isLoading = false
-        isStreaming = false
-    }
-    
-    private func handleSSEEvent(_ event: BartenderSSEEvent) {
-        print("🎯 handleSSEEvent called with: \(event)")
-        
-        switch event {
-        case .plan(let content):
-            print("📋 PLAN event: \(content)")
-            currentPlan = content
-            showThinkingPanel = true
-            print("   showThinkingPanel = \(showThinkingPanel)")
-            // Initialize placeholder steps
-            currentThinkingSteps = [
-                StepEvent(number: 1, title: "Cocktails", count: nil, elapsedMs: nil, preview: nil),
-                StepEvent(number: 2, title: "Distilleries", count: nil, elapsedMs: nil, preview: nil),
-                StepEvent(number: 3, title: "Trivia", count: nil, elapsedMs: nil, preview: nil),
-                StepEvent(number: 4, title: "Reviews", count: nil, elapsedMs: nil, preview: nil),
-                StepEvent(number: 5, title: "Context", count: nil, elapsedMs: nil, preview: nil),
-                StepEvent(number: 6, title: "Generating", count: nil, elapsedMs: nil, preview: nil)
-            ]
-            print("   Created \(currentThinkingSteps.count) placeholder steps")
-            
-        case .step(let stepEvent):
-            print("📍 STEP event: #\(stepEvent.number) - \(stepEvent.title) - complete: \(stepEvent.isComplete)")
-            // Update the corresponding step
-            if let index = currentThinkingSteps.firstIndex(where: { $0.number == stepEvent.number }) {
-                currentThinkingSteps[index] = stepEvent
-                print("   Updated step at index \(index)")
-            } else {
-                print("   ⚠️ Could not find step with number \(stepEvent.number)")
+            guard !Task.isCancelled else { return }
+            update(reply.id) {
+                $0.thinkingNote = "network error"
+                let problem = "Sorry, I couldn't finish that: \(error.localizedDescription)"
+                $0.text = $0.text.isEmpty ? problem : "\($0.text)\n\n*\(problem)*"
             }
-            
-        case .context(let contextEvent):
-            print("📝 CONTEXT event: \(contextEvent.summary)")
-            contextSummary = contextEvent.summary
-            
-        case .sources(let sourcesEvent):
-            print("📚 SOURCES event: \(sourcesEvent.citations.count) citations")
-            currentSources = sourcesEvent.citations
-            
-        case .generating:
-            print("⚡ GENERATING event - collapsing thinking panel")
-            // Auto-collapse thinking panel when generation starts
-            thinkingPanelExpanded = false
-            
-        case .delta(let text):
-            print("💬 DELTA event: \(text.prefix(20))...")
-            streamingText += text
-            
-        case .done:
-            print("✅ DONE event")
-            // Stream complete
-            break
         }
-        
-        print("   Current state: isStreaming=\(isStreaming), showThinkingPanel=\(showThinkingPanel), steps=\(currentThinkingSteps.count), text=\(streamingText.count) chars")
+        update(reply.id) { $0.finishThinking() }
+        isLoading = false
     }
-    
+
+    private func update(_ id: UUID, _ change: (inout ChatMessage) -> Void) {
+        guard let index = messages.lastIndex(where: { $0.id == id }) else { return }
+        change(&messages[index])
+    }
+
     func sendQuickPrompt(_ prompt: BartenderPrompt) {
         sendMessage(prompt.rawValue)
     }
-    
+
     func clearChat() {
+        answering?.cancel()
+        isLoading = false
         messages.removeAll()
         addWelcomeMessage()
-        currentThinkingSteps = []
-        currentSources = []
-        streamingText = ""
-        showThinkingPanel = false
-    }
-    
-    func toggleThinkingPanel() {
-        thinkingPanelExpanded.toggle()
-    }
-    
-    func toggleSourcesPanel() {
-        sourcesPanelExpanded.toggle()
     }
 }
 
+extension ChatMessage {
+    mutating func apply(_ event: BartenderEvent) {
+        switch event {
+        case .plan(let steps):
+            thinking = steps
+        case .step(let step):
+            guard let index = thinking.firstIndex(where: { $0.id == step.id }) else { return }
+            thinking[index].apply(step)
+        case .sources(let found):
+            sources = found
+        case .delta(let words):
+            finishThinking()
+            text += words
+        case .error(let problem):
+            thinkingNote = "error"
+            finishThinking()
+            let apology = "Sorry, the bartender spilled the drink: \(problem)"
+            text = text.isEmpty ? apology : "\(text)\n\n*\(apology)*"
+        case .done:
+            finishThinking()
+        }
+    }
+
+    /// Folds up the Thinking panel, with nothing left spinning
+    mutating func finishThinking() {
+        guard !isThinkingFinished else { return }
+        isThinkingFinished = true
+        for index in thinking.indices where thinking[index].status == .pending {
+            thinking[index].status = .done
+        }
+    }
+}

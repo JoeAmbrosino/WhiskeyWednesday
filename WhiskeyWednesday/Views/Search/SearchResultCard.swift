@@ -2,11 +2,16 @@ import SwiftUI
 
 struct SearchResultCard: View, Equatable {
     nonisolated static func == (lhs: SearchResultCard, rhs: SearchResultCard) -> Bool {
-        lhs.review.id == rhs.review.id && lhs.isFavorite == rhs.isFavorite
+        lhs.review.id == rhs.review.id
+            && lhs.favorite?.id == rhs.favorite?.id
+            && lhs.favorite?.tastingNotes == rhs.favorite?.tastingNotes
     }
     let review: ScotchReview
-    let isFavorite: Bool
+    let favorite: FavoriteScotch?
     let onToggleFavorite: () -> Void
+    let onEditNotes: (FavoriteScotch) -> Void
+
+    private var isFavorite: Bool { favorite != nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -46,6 +51,10 @@ struct SearchResultCard: View, Equatable {
                     .font(.subheadline)
                     .foregroundColor(AppTheme.textSecondary)
                     .lineLimit(4)
+            }
+
+            if let favorite {
+                TastingNotesSection(favorite: favorite, onEdit: onEditNotes)
             }
 
             HStack {

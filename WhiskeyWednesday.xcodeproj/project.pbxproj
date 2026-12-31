@@ -50,6 +50,8 @@
 		D367E04E4F30117881F4D17C /* WhiskeyWednesdayApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D6421EB7A027F8F8C6B1FA6 /* WhiskeyWednesdayApp.swift */; };
 		DC1184AF121BFA81C2C70F48 /* PaginationControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1ADDBCF98AAFB8D1AFF5CD2 /* PaginationControls.swift */; };
 		EF0C4D3E5A1DC45E999AC3A9 /* WhiskeyAPITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5F26B7B3FF1772C7024BD84 /* WhiskeyAPITests.swift */; };
+		A1F0C3D25B7E49118C2D6A02 /* TastingNotesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0C3D25B7E49118C2D6A01 /* TastingNotesView.swift */; };
+		A1F0C3D25B7E49118C2D6A04 /* BartenderMarkdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0C3D25B7E49118C2D6A03 /* BartenderMarkdown.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -108,6 +110,8 @@
 		EFE5276B13BF0F0087A01B28 /* SearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchViewModel.swift; sourceTree = "<group>"; };
 		F4B5F600C4E8442A3E2B0813 /* ParsedTermsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParsedTermsView.swift; sourceTree = "<group>"; };
 		F5F26B7B3FF1772C7024BD84 /* WhiskeyAPITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhiskeyAPITests.swift; sourceTree = "<group>"; };
+		A1F0C3D25B7E49118C2D6A01 /* TastingNotesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TastingNotesView.swift; sourceTree = "<group>"; };
+		A1F0C3D25B7E49118C2D6A03 /* BartenderMarkdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BartenderMarkdown.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -147,6 +151,7 @@
 			children = (
 				47B2BA1132C8C57E8DB30D88 /* WhiskeyAPIClient.swift */,
 				92FDE2944EB0AD477602E173 /* AdminPasscode.swift */,
+				A1F0C3D25B7E49118C2D6A03 /* BartenderMarkdown.swift */,
 				0ECEA1F32F93B5940066FC50 /* BartenderStreamingViews.swift */,
 			);
 			path = Services;
@@ -233,6 +238,7 @@
 			isa = PBXGroup;
 			children = (
 				BC21DE2B5FDFA1B108E21F68 /* FavoritesView.swift */,
+				A1F0C3D25B7E49118C2D6A01 /* TastingNotesView.swift */,
 			);
 			path = Favorites;
 			sourceTree = "<group>";
@@ -396,6 +402,8 @@
 				0E8BCC5E2F7CB46B00ADB35F /* BottleScannerView.swift in Sources */,
 				8560E173AEDC70CBA4A75630 /* FavoriteScotch.swift in Sources */,
 				44B7B5187C6666D95BAABB57 /* FavoritesView.swift in Sources */,
+				A1F0C3D25B7E49118C2D6A04 /* BartenderMarkdown.swift in Sources */,
+				A1F0C3D25B7E49118C2D6A02 /* TastingNotesView.swift in Sources */,
 				2B54F3EF57DE3063DDE1D417 /* FavoritesViewModel.swift in Sources */,
 				741CC9CD8C6F153F5C06C3A4 /* HintChipsView.swift in Sources */,
 				0E6B659D2F57E42600E94641 /* ProfileView.swift in Sources */,
@@ -535,7 +543,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = D3T6P3UGNZ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -621,7 +629,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D3T6P3UGNZ;
 				ENABLE_NS_ASSERTIONS = NO;

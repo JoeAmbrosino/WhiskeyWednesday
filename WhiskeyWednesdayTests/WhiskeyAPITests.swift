@@ -123,7 +123,7 @@ final class WhiskeyAPITests: XCTestCase {
             if call.method == "GET" && call.url.hasSuffix(websiteID) {
                 return (200, #"{"favorites":[{"scotch_id":"b","name":"B","description":""}]}"#)
             }
-            return (200, #"{"result":"created"}"#)
+            return (200, call.method == "PUT" ? #"{"tasting_notes":"Smoky"}"# : #"{"result":"created"}"#)
         }
         let (auth, saved) = try await signIn(client, savedID: oldID)
         XCTAssertEqual(auth.currentUser?.id.uuidString, websiteID)
@@ -152,7 +152,7 @@ final class WhiskeyAPITests: XCTestCase {
                 {"scotch_id":"b","name":"B","description":"","tasting_notes":"New note"}]}
                 """#)
             }
-            return (200, "{}")
+            return (200, #"{"tasting_notes":"Old note"}"#)
         }
         try await client.copyFavorites(from: "OLD", to: "NEW")
         let changes = FakeWebsite.calls.filter { $0.method != "GET" }
@@ -205,5 +205,105 @@ final class WhiskeyAPITests: XCTestCase {
             XCTAssertEqual(error as? WhiskeyAPIError, .wrongPasscode)
         }
         XCTAssertTrue(FakeWebsite.calls.isEmpty)
+    }
+
+    func testSavingNotesUpdatesTheFavorite() async throws {
+        var fails = false
+        let client = FakeWebsite.client { call in
+            if call.method == "GET" {
+                return (200, #"{"favorites":[{"scotch_id":"a","name":"A","description":"","tasting_notes":""}]}"#)
+            }
+            return fails ? (502, #"{"error":"no"}"#) : (200, #"{"tasting_notes":"Smoky","notes_updated_at":"x"}"#)
+        }
+        let model = FavoritesViewModel(client: client)
+        await model.loadFavorites(userUUID: websiteID)
+        try await model.saveNotes(" Smoky \n", for: model.favorites[0])
+        XCTAssertEqual(model.favorite(for: "a")?.tastingNotes, "Smoky")
+        XCTAssertEqual(FakeWebsite.calls.last?.url, base + "/favorites/\(websiteID)/a/notes")
+
+        fails = true
+        do {
+            try await model.saveNotes("Lost?", for: model.favorites[0])
+            XCTFail("Expected an error")
+        } catch {}
+        XCTAssertEqual(model.favorite(for: "a")?.tastingNotes, "Smoky")
+    }
+
+    func testBartenderMarkdownMatchesTheWebsite() {
+        let text = """
+        ## My pick
+        **Ardbeg 10** is smoky
+        and bright.
+
+        - **Laphroaig:** bold
+        1. First
+        > Slainte
+        ---
+        """
+        XCTAssertEqual(BartenderMarkdown.blocks(text), [
+            .heading(2, "My pick"), .paragraph("**Ardbeg 10** is smoky\nand bright."),
+            .item(marker: "•", text: "**Laphroaig:** bold"), .item(marker: "1.", text: "First"),
+            .quote("Slainte"), .rule
+        ])
+        let line = BartenderMarkdown.inline("**Try [REVIEW: A_b* 1990]** [site](https://x.com) under $50 `neat`")
+        XCTAssertEqual(String(line.characters), "Try \u{00A0}REVIEW: A_b* 1990\u{00A0} site under $50 neat")
+        XCTAssertFalse(line.runs.contains { $0.link != nil })
+        XCTAssertTrue(line.runs.contains { $0.backgroundColor != nil })
+    }
+
+    private func bartender(_ events: String) -> BartenderViewModel {
+        _ = FakeWebsite.client { _ in (200, events) }
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [FakeWebsite.self]
+        return BartenderViewModel(sseClient: SSEClient(session: URLSession(configuration: config)))
+    }
+
+    func testBartenderKeepsThinkingAndSourcesWithTheAnswer() async {
+        let model = bartender(#"""
+        event: plan
+        data: {"steps":[{"id":"reviews","label":"Searching scotch reviews"},{"id":"context","label":"Context"},{"id":"generating","label":"Asking Rusty (Claude)"}]}
+
+        event: step
+        data: {"id":"reviews","status":"done","count":4,"preview":[{"name":"Ardbeg","meta":"$100"}],"elapsed_ms":135}
+
+        event: step
+        data: {"id":"context","status":"done","count":18,"chars":9411,"elapsed_ms":154}
+
+        event: sources
+        data: {"distilleries":[{"name":"Ardbeg","founded":1815.0}],"reviews":[{"name":"Ardbeg 10","price":"60.50","review_point":90.0}]}
+
+        event: delta
+        data: {"text":"Try **Ard"}
+
+        event: delta
+        data: {"text":"beg**\u2014smoky"}
+
+        event: step
+        data: {"id":"generating","status":"done","elapsed_ms":7010}
+
+        event: done
+        data: {}
+
+        """#)
+        await model.answer("peaty?")
+        let reply = model.messages.last!
+        XCTAssertEqual(reply.text, "Try **Ardbeg**—smoky")
+        XCTAssertEqual(reply.thinking.map(\.summary), ["4 matches · 0.14s", "18 hits · 9.4k chars · 0.15s", "7.01s"])
+        XCTAssertEqual(reply.thinking.map(\.matches).reduce(0, +), 4)
+        XCTAssertTrue(reply.thinking.allSatisfy { $0.status == .done })
+        XCTAssertEqual(reply.sources?.count, 2)
+        XCTAssertEqual(reply.sources?.distilleries?[0].founded?.displayText, "1815")
+        XCTAssertEqual(reply.sources?.reviews?[0].price?.displayText, "60.50")
+        XCTAssertEqual(reply.sources?.reviews?[0].reviewPoint?.displayText, "90")
+        XCTAssertTrue(reply.isThinkingFinished)
+        XCTAssertFalse(model.isLoading)
+        XCTAssertEqual(model.messages.map(\.isConversation), [false, true, true])
+    }
+
+    func testBartenderShowsErrors() async {
+        let model = bartender("event: error\ndata: {\"error\":\"Rusty can't answer right now\"}\n\nevent: done\ndata: {}\n\n")
+        await model.answer("hi")
+        XCTAssertEqual(model.messages.last?.text, "Sorry, the bartender spilled the drink: Rusty can't answer right now")
+        XCTAssertEqual(model.messages.map(\.isConversation), [false, false, false])
     }
 }

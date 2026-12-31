@@ -55,6 +55,8 @@ struct FavoritesView: View {
                                     .foregroundColor(AppTheme.textSecondary)
                                     .lineLimit(2)
 
+                                TastingNotesSection(favorite: fav) { favoritesVM.editingNotes = $0 }
+
                                 Text("Saved \(fav.dateAdded, format: .dateTime.month().day().year())")
                                     .font(.caption2)
                                     .foregroundColor(AppTheme.textSecondary.opacity(0.5))
