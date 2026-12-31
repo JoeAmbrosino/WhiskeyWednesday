@@ -138,6 +138,28 @@ final class WhiskeyAPITests: XCTestCase {
         XCTAssertFalse(FakeWebsite.calls.contains { $0.method == "DELETE" })
     }
 
+    func testCopiedNotesFillGapsButNeverReplaceNotes() async throws {
+        let client = FakeWebsite.client { call in
+            if call.url.hasSuffix("/OLD") {
+                return (200, #"""
+                {"favorites":[{"scotch_id":"a","name":"A","description":"","tasting_notes":"Old note"},
+                {"scotch_id":"b","name":"B","description":"","tasting_notes":"Old note"}]}
+                """#)
+            }
+            if call.url.hasSuffix("/NEW") {
+                return (200, #"""
+                {"favorites":[{"scotch_id":"a","name":"A","description":"","tasting_notes":""},
+                {"scotch_id":"b","name":"B","description":"","tasting_notes":"New note"}]}
+                """#)
+            }
+            return (200, "{}")
+        }
+        try await client.copyFavorites(from: "OLD", to: "NEW")
+        let changes = FakeWebsite.calls.filter { $0.method != "GET" }
+        XCTAssertEqual(changes.map(\.url), [base + "/favorites/NEW/a/notes"])
+        XCTAssertEqual(changes.first?.body, ["notes": "Old note"])
+    }
+
     func testFailedMoveIsKeptForNextTime() async throws {
         let oldID = UUID()
         let client = FakeWebsite.client { [account] call in

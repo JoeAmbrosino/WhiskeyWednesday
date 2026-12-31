@@ -167,14 +167,18 @@ final class WhiskeyAPIClient: Sendable {
         let _: APIErrorReply = try await send("DELETE", ["favorites", userUUID, scotchId])
     }
 
-    /// Copies favorites, with their notes, to another account. The originals stay.
+    /// Copies favorites, with their notes, to another account. The originals stay,
+    /// and notes already on the other account are never replaced.
     func copyFavorites(from oldUUID: String, to newUUID: String) async throws {
-        let existing = Set(try await fetchFavorites(userUUID: newUUID).map(\.scotchId))
+        let existing = try await fetchFavorites(userUUID: newUUID)
+        let saved = Set(existing.map(\.scotchId))
+        let withNotes = Set(existing.filter(\.hasNotes).map(\.scotchId))
         // Oldest first, so the newest favorites stay at the top
-        for favorite in try await fetchFavorites(userUUID: oldUUID).reversed()
-        where !existing.contains(favorite.scotchId) {
-            try await addFavorite(favorite, userUUID: newUUID)
-            if favorite.hasNotes, let notes = favorite.tastingNotes {
+        for favorite in try await fetchFavorites(userUUID: oldUUID).reversed() {
+            if !saved.contains(favorite.scotchId) {
+                try await addFavorite(favorite, userUUID: newUUID)
+            }
+            if favorite.hasNotes, !withNotes.contains(favorite.scotchId), let notes = favorite.tastingNotes {
                 let _: APIErrorReply = try await send(
                     "PUT", ["favorites", newUUID, favorite.scotchId, "notes"], body: ["notes": notes]
                 )
